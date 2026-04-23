@@ -2,6 +2,7 @@
 
 #include <cdk/ast/expression_node.h>
 
+// TODO: elif syntatic sugar
 namespace p6 {
 
   /**
