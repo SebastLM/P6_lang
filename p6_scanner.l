@@ -31,6 +31,7 @@
 "begin"                return tBEGIN; 
 "end"                  return tEND; 
 "stop"                 return tSTOP;
+"return"               return tRETURN;
 
 [A-Za-z][A-Za-z0-9_]*  yylval.s = new std::string(yytext); return tIDENTIFIER;
 

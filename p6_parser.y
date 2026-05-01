@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tSTOP
+%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tSTOP tRETURN
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -68,6 +68,8 @@ stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1)
      | tREAD lval ';'                   { $$ = new p6::read_node(LINE, $2); }
      | tSTOP ';'                        { $$ = new p6::stop_node(LINE); }
      | tSTOP tINTEGER ';'               { $$ = new p6::stop_node(LINE, $2); }
+     | tRETURN ';'                      { $$ = new p6::return_node(LINE); }
+     | tRETURN expr ';'                 { $$ = new p6::return_node(LINE, $2); }
      | tWHILE '(' expr ')' stmt         { $$ = new p6::while_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt %prec tIFX { $$ = new p6::if_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt tELSE stmt { $$ = new p6::if_else_node(LINE, $3, $5, $7); }
