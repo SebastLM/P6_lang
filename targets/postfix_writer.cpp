@@ -289,6 +289,11 @@ void p6::postfix_writer::do_if_else_node(p6::if_else_node * const node, int lvl)
   _pf.LABEL(mklbl(lbl1 = lbl2));
 }
 
+//---------------------------------------------------------------------------
+void p6::postfix_writer::do_stop_node(p6::stop_node * const node, int lvl) {
+  // TODO
+}
+
 void p6::postfix_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   // TODO

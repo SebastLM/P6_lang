@@ -199,6 +199,12 @@ void p6::type_checker::do_if_else_node(p6::if_else_node *const node, int lvl) {
   node->condition()->accept(this, lvl + 4);
 }
 
+//---------------------------------------------------------------------------
+
+void p6::type_checker::do_stop_node(p6::stop_node * const node, int lvl) {
+  // TODO
+}
+
 void p6::type_checker::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   // TODO
 }

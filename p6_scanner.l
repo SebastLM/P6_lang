@@ -30,6 +30,7 @@
 "read"                 return tREAD; 
 "begin"                return tBEGIN; 
 "end"                  return tEND; 
+"stop"                 return tSTOP;
 
 [A-Za-z][A-Za-z0-9_]*  yylval.s = new std::string(yytext); return tIDENTIFIER;
 

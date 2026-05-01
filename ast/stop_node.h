@@ -15,6 +15,7 @@ namespace p6 {
                                    // we just want
 
     void accept(basic_ast_visitor *sp, int level) {sp->do_stop_node(this, level); }
-    }
+
   };
-}
+
+} // p6
