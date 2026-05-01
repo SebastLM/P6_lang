@@ -63,8 +63,8 @@ list : stmt      { $$ = new cdk::sequence_node(LINE, $1); }
      ;
 
 stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1); }
-     | expr tPRINT ';'                  { $$ = new p6::print_node(LINE, $1, false); }
-     | expr tPRINTNL ';'                { $$ = new p6::print_node(LINE, $1, true); }
+     | expr tPRINT                      { $$ = new p6::print_node(LINE, $1, false); }
+     | expr tPRINTNL                    { $$ = new p6::print_node(LINE, $1, true); }
      | tREAD lval ';'                   { $$ = new p6::read_node(LINE, $2); }
      | tSTOP ';'                        { $$ = new p6::stop_node(LINE); }
      | tSTOP tINTEGER ';'               { $$ = new p6::stop_node(LINE, $2); }
