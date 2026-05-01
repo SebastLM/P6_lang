@@ -25,7 +25,8 @@
 "while"                return tWHILE; 
 "if"                   return tIF; 
 "else"                 return tELSE; 
-"print"                return tPRINT; 
+"!"                    return tPRINT; 
+"!!"                   return tPRINTNL; 
 "read"                 return tREAD; 
 "begin"                return tBEGIN; 
 "end"                  return tEND; 
