@@ -35,6 +35,7 @@
 "read"                 return tREAD; 
 "begin"                return tBEGIN; 
 "end"                  return tEND; 
+"next"                 return tNEXT;
 "stop"                 return tSTOP;
 "return"               return tRETURN;
 

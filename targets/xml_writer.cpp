@@ -218,6 +218,13 @@ void p6::xml_writer::do_if_else_node(p6::if_else_node * const node, int lvl) {
 
 //---------------------------------------------------------------------------
 
+void p6::xml_writer::do_next_node(p6::next_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+  // TODO
+}
+
+//---------------------------------------------------------------------------
+
 void p6::xml_writer::do_stop_node(p6::stop_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   // TODO
