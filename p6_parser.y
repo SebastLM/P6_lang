@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tREAD tBEGIN tEND
+%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -63,7 +63,8 @@ list : stmt      { $$ = new cdk::sequence_node(LINE, $1); }
      ;
 
 stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1); }
-     | tPRINT expr ';'                  { $$ = new p6::print_node(LINE, $2); }
+     | expr tPRINT ';'                  { $$ = new p6::print_node(LINE, $1, false); }
+     | expr tPRINTNL ';'                { $$ = new p6::print_node(LINE, $1, true); }
      | tREAD lval ';'                   { $$ = new p6::read_node(LINE, $2); }
      | tWHILE '(' expr ')' stmt         { $$ = new p6::while_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt %prec tIFX { $$ = new p6::if_node(LINE, $3, $5); }
