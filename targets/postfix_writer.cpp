@@ -291,6 +291,12 @@ void p6::postfix_writer::do_if_else_node(p6::if_else_node * const node, int lvl)
 
 //---------------------------------------------------------------------------
 
+void p6::postfix_writer::do_addressOf_node(p6::addressOf_node * const node, int lvl) {
+  // TODO
+}
+
+//---------------------------------------------------------------------------
+
 void p6::postfix_writer::do_index_node(p6::index_node * const node, int lvl) {
   // TODO
 }

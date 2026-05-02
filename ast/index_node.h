@@ -6,7 +6,7 @@
 namespace p6 {
 
     /**
-   * Class for describing alloc nodes.
+   * Class for describing index nodes.
    */
 
   class index_node : public cdk::lvalue_node {

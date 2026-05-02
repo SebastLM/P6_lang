@@ -83,6 +83,7 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | string                { $$ = new cdk::string_node(LINE, $1); }
      | tSIZEOF '(' expr ')'  { $$ = new p6::sizeof_node(LINE, $3); }
      | '[' expr ']'          { $$ = new p6::alloc_node(LINE, $2); }
+     | lval '?'              { $$ = new p6::addressOf_node(LINE, $1); }
      | '-' expr %prec tUNARY { $$ = new cdk::unary_minus_node(LINE, $2); }
      | '+' expr %prec tUNARY { $$ = new cdk::unary_plus_node(LINE, $2); }
      | expr '+' expr         { $$ = new cdk::add_node(LINE, $1, $3); }
