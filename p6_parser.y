@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tNEXT tSTOP tRETURN
+%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -81,6 +81,7 @@ stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1)
 
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | string                { $$ = new cdk::string_node(LINE, $1); }
+     | tSIZEOF '(' expr ')'  { $$ = new p6::sizeof_node(LINE, $3); }
      | '-' expr %prec tUNARY { $$ = new cdk::unary_minus_node(LINE, $2); }
      | '+' expr %prec tUNARY { $$ = new cdk::unary_plus_node(LINE, $2); }
      | expr '+' expr         { $$ = new cdk::add_node(LINE, $1, $3); }

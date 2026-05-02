@@ -36,6 +36,7 @@
 "begin"                return tBEGIN; 
 "end"                  return tEND; 
 "next"                 return tNEXT;
+"sizeof"               return tSIZEOF;
 "stop"                 return tSTOP;
 "return"               return tRETURN;
 
