@@ -50,7 +50,7 @@
 
 [0-9]+                 yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;
 
-[-()<>=+*/%;{}.]       return *yytext;
+[-()<>=+*/%;{}.[]?]       return *yytext;
 
 [ \t\n]+               ; /* ignore whitespace */
 
