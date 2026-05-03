@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF
+%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -45,23 +45,53 @@
 %left '*' '/' '%'
 %nonassoc tUNARY
 
-%type <node> stmt program
-%type <sequence> list
+%type <node> stmt program declaration var_decl 
+%type <sequence> decls list  
 %type <expression> expr
 %type <lvalue> lval
 %type <s> string
+%type <type> type
 
 %{
 //-- The rules below will be included in yyparse, the main parsing function.
 %}
 %%
 
-program : tBEGIN list tEND { compiler->ast(new p6::program_node(LINE, $2)); }
+program : decls tBEGIN list tEND { compiler->ast(new p6::program_node(LINE, $3)); }
+        | tBEGIN list tEND { compiler->ast(new p6::program_node(LINE, $2)); }
         ;
+
+decls : declaration        { }
+      | decls declaration  { }
+      ;
 
 list : stmt      { $$ = new cdk::sequence_node(LINE, $1); }
      | list stmt { $$ = new cdk::sequence_node(LINE, $2, $1); }
      ;
+
+
+declaration : var_decl ';'       { $$ = $1; }
+            ;
+
+var_decl : type tIDENTIFIER                            { $$ = new p6::var_declaration_node(LINE, false, false, $1.get(), *$2, nullptr); }
+         | type tIDENTIFIER '=' expr                   { $$ = new p6::var_declaration_node(LINE, false, false, $1.get(), *$2, $4); }
+         | tPUBLIC type tIDENTIFIER                    { $$ = new p6::var_declaration_node(LINE, true, false, $2.get(), *$3, nullptr); }
+         | tPUBLIC type tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, true, false, $2.get(), *$3, $5); }
+         | tAUTO tIDENTIFIER '=' expr                  { $$ = new p6::var_declaration_node(LINE, false, false, nullptr, *$2, $4); }
+         | tPUBLIC tAUTO tIDENTIFIER '=' expr          { $$ = new p6::var_declaration_node(LINE, true, false, nullptr, *$3, $5); }
+         ;
+
+
+
+
+type : tTYPEINT               { $$ = cdk::primitive_type::create(4, cdk::TYPE_INT); }
+     | tTYPEREAL              { $$ = cdk::primitive_type::create(8, cdk::TYPE_DOUBLE); }
+     | tTYPESTRING            { $$ = cdk::primitive_type::create(4, cdk::TYPE_STRING); }
+     | tTYPEVOID              { $$ = cdk::primitive_type::create(0, cdk::TYPE_VOID); }
+     | '[' type ']'           { $$ = cdk::reference_type::create(4, $2); }
+     ;
+
+
 
 stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1); }
      | expr tPRINT                      { $$ = new p6::print_node(LINE, $1, false); }

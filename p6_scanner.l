@@ -40,6 +40,15 @@
 "stop"                 return tSTOP;
 "return"               return tRETURN;
 
+"public"               return tPUBLIC;
+"auto"                 return tAUTO;
+
+"void"                 return tTYPEVOID;
+"int"                  return tTYPEINT;
+"real"                 return tTYPEREAL;
+"string"               return tTYPESTRING;
+
+
 [A-Za-z][A-Za-z0-9_]*  yylval.s = new std::string(yytext); return tIDENTIFIER;
 
 \"                     yy_push_state(X_STRING); yylval.s = new std::string("");
@@ -50,7 +59,7 @@
 
 [0-9]+                 yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;
 
-[-()<>=+*/%;{}.\[\]?]       return *yytext;
+[-()<>=+*/%;{},.\[\]?]       return *yytext;
 
 [ \t\n]+               ; /* ignore whitespace */
 
