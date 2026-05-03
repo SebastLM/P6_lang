@@ -45,8 +45,8 @@
 %left '*' '/' '%'
 %nonassoc tUNARY
 
-%type <node> stmt program declaration var_decl func_decl
-%type <sequence> decls list types
+%type <node> stmt program declaration var_decl func_decl block
+%type <sequence> decls list types stmts
 %type <expression> expr
 %type <lvalue> lval
 %type <s> string
@@ -92,6 +92,16 @@ var_decl : type tIDENTIFIER                     { $$ = new p6::var_declaration_n
          | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, false, false, nullptr, $2, $4); }
          | tPUBLIC tAUTO tIDENTIFIER '=' expr   { $$ = new p6::var_declaration_node(LINE, true, false, nullptr, $3, $5); }
          ;
+
+
+block : '{' '}'           { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), new cdk::sequence_node(LINE)); }
+      | '{' stmts '}'     { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), $2); }
+      ;
+
+
+stmts : stmt              { $$ = new cdk::sequence_node(LINE, $1); }
+      | stmts stmt        { $$ = new cdk::sequence_node(LINE, $2, $1); }
+      ;
 
 
 types
