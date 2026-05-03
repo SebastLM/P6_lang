@@ -11,15 +11,15 @@ namespace p6 {
   class var_declaration_node : public cdk::basic_node {
     bool _is_public; // defines a variable as global
     bool _is_extern; // variable type from outside p6 language
-    cdk::basic_type* _type;
+    std::shared_ptr<cdk::basic_type> _type;
     std::string _name;
     cdk::expression_node* _value;
 
   public:
-    var_declaration_node(int lineno, bool is_public, bool is_extern, cdk::basic_type* type,
-                         std::string name, cdk::expression_node* value) :
+    var_declaration_node(int lineno, bool is_public, bool is_extern, std::shared_ptr<cdk::basic_type> type,
+                         std::string *name, cdk::expression_node* value) :
         cdk::basic_node(lineno), _is_public(is_public), _is_extern(is_extern), _type(type), 
-        _name(name), _value(value) {
+        _name(*name), _value(value) {
     }
 
   public:
@@ -27,7 +27,7 @@ namespace p6 {
 
     bool is_extern() { return _is_extern; }
 
-    cdk::basic_type* type() { return _type; }
+    std::shared_ptr<cdk::basic_type> type() { return _type; }
 
     std::string name() { return _name; }
 
