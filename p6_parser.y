@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC tEXTERN tFORWARD
+%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC tEXTERN tFORWARD tARROW
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -45,8 +45,8 @@
 %left '*' '/' '%'
 %nonassoc tUNARY
 
-%type <node> stmt program declaration var_decl func_decl block
-%type <sequence> decls list types stmts
+%type <node> stmt program declaration var_decl func_decl func_def param block
+%type <sequence> decls list types params stmts
 %type <expression> expr
 %type <lvalue> lval
 %type <s> string
@@ -72,7 +72,15 @@ list : stmt      { $$ = new cdk::sequence_node(LINE, $1); }
 
 declaration : var_decl ';'       { $$ = $1; }
             | func_decl ';'      { $$ = $1; }
+            | func_def           { $$ = $1; }
             ;
+
+
+func_def : tPUBLIC tIDENTIFIER '('  ')' tARROW type block         { $$ = new p6::func_definition_node(LINE, true, $6, $2, new cdk::sequence_node(LINE), $7); }
+         | tIDENTIFIER '('  ')' tARROW type block                 { $$ = new p6::func_definition_node(LINE, false, $5, $1, new cdk::sequence_node(LINE), $6); }
+         | tPUBLIC tIDENTIFIER '(' params ')' tARROW type block   { $$ = new p6::func_definition_node(LINE, true, $7, $2, $4, $8); }
+         | tIDENTIFIER '(' params ')' tARROW type block           { $$ = new p6::func_definition_node(LINE, false, $6, $1, $3, $7); }
+         ;
 
 
 func_decl : tFORWARD type '<' '>' tIDENTIFIER               { $$ = new p6::func_declaration_node(LINE, false, $2, $5, new cdk::sequence_node(LINE)); }
@@ -94,13 +102,23 @@ var_decl : type tIDENTIFIER                     { $$ = new p6::var_declaration_n
          ;
 
 
-block : '{' '}'           { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), new cdk::sequence_node(LINE)); }
-      | '{' stmts '}'     { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), $2); }
+block : '{' '}'                { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), new cdk::sequence_node(LINE)); }
+      | '{' stmts '}'          { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), $2); }
+      | '{' decls stmts '}'    { $$ = new p6::block_node(LINE, $2, $3); }
+      | '{' decls '}'          { $$ = new p6::block_node(LINE, $2, new cdk::sequence_node(LINE)); }
       ;
 
 
 stmts : stmt              { $$ = new cdk::sequence_node(LINE, $1); }
       | stmts stmt        { $$ = new cdk::sequence_node(LINE, $2, $1); }
+      ;
+
+
+params : param             { $$ = new cdk::sequence_node(LINE, $1); }
+       | params ',' param  { $$ = new cdk::sequence_node(LINE, $3, $1); }
+       ;
+
+param : type tIDENTIFIER   { $$ = new p6::var_declaration_node(LINE, false, false, $1, $2, nullptr); }
       ;
 
 
