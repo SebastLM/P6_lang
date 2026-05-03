@@ -201,6 +201,12 @@ void p6::type_checker::do_if_else_node(p6::if_else_node *const node, int lvl) {
 
 //---------------------------------------------------------------------------
 
+void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lvl) {
+  // TODO
+}
+
+//---------------------------------------------------------------------------
+
 void p6::type_checker::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
   // TODO
 }

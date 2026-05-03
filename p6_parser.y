@@ -46,8 +46,8 @@
 %nonassoc tUNARY
 
 %type <node> stmt program declaration var_decl func_decl func_def param block
-%type <sequence> decls list types params stmts
-%type <expression> expr
+%type <sequence> decls list types params stmts exprs
+%type <expression> expr func_call
 %type <lvalue> lval
 %type <s> string
 %type <type> type
@@ -92,6 +92,11 @@ func_decl : tFORWARD type '<' '>' tIDENTIFIER               { $$ = new p6::func_
           | tEXTERN type '<' types '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, true, $2, $6, $4); }
           | tEXTERN tTYPEVOID '<' types '>' tIDENTIFIER     { $$ = new p6::func_declaration_node(LINE, true, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
           ;
+
+func_call : tIDENTIFIER '('  ')'              { $$ = new p6::func_call_node(LINE, $1,  new cdk::sequence_node(LINE));}
+          | tIDENTIFIER '(' exprs ')'         { $$ = new p6::func_call_node(LINE, $1, $3);}
+          ;
+
 
 var_decl : type tIDENTIFIER                     { $$ = new p6::var_declaration_node(LINE, false, false, $1, $2, nullptr); }
          | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, false, false, $1, $2, $4); }
@@ -153,6 +158,12 @@ stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1)
      | '{' list '}'                     { $$ = $2; }
      ;
 
+
+exprs  : expr                { $$ = new cdk::sequence_node(LINE, $1);}
+       | expr ',' exprs      { $$ = new cdk::sequence_node(LINE, $1, $3);}
+       ;
+
+
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | string                { $$ = new cdk::string_node(LINE, $1); }
      | tSIZEOF '(' expr ')'  { $$ = new p6::sizeof_node(LINE, $3); }
@@ -174,6 +185,7 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | '(' expr ')'          { $$ = $2; }
      | lval                  { $$ = new cdk::rvalue_node(LINE, $1); }
      | lval '=' expr         { $$ = new cdk::assignment_node(LINE, $1, $3); }
+     | func_call               { $$ = $1;}
      ;
 
 lval : tIDENTIFIER             { $$ = new cdk::variable_node(LINE, $1); }
