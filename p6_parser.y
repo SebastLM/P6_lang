@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC
+%token tWHILE tIF tPRINT tPRINTNL tREAD tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC tEXTERN tFORWARD
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -45,8 +45,8 @@
 %left '*' '/' '%'
 %nonassoc tUNARY
 
-%type <node> stmt program declaration var_decl 
-%type <sequence> decls list  
+%type <node> stmt program declaration var_decl func_decl
+%type <sequence> decls list types
 %type <expression> expr
 %type <lvalue> lval
 %type <s> string
@@ -71,17 +71,33 @@ list : stmt      { $$ = new cdk::sequence_node(LINE, $1); }
 
 
 declaration : var_decl ';'       { $$ = $1; }
+            | func_decl ';'      { $$ = $1; }
             ;
 
-var_decl : type tIDENTIFIER                            { $$ = new p6::var_declaration_node(LINE, false, false, $1.get(), *$2, nullptr); }
-         | type tIDENTIFIER '=' expr                   { $$ = new p6::var_declaration_node(LINE, false, false, $1.get(), *$2, $4); }
-         | tPUBLIC type tIDENTIFIER                    { $$ = new p6::var_declaration_node(LINE, true, false, $2.get(), *$3, nullptr); }
-         | tPUBLIC type tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, true, false, $2.get(), *$3, $5); }
-         | tAUTO tIDENTIFIER '=' expr                  { $$ = new p6::var_declaration_node(LINE, false, false, nullptr, *$2, $4); }
-         | tPUBLIC tAUTO tIDENTIFIER '=' expr          { $$ = new p6::var_declaration_node(LINE, true, false, nullptr, *$3, $5); }
+
+func_decl : tFORWARD type '<' '>' tIDENTIFIER               { $$ = new p6::func_declaration_node(LINE, false, $2, $5, new cdk::sequence_node(LINE)); }
+          | tFORWARD tTYPEVOID '<' '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, false, cdk::primitive_type::create(0, cdk::TYPE_VOID), $5, new cdk::sequence_node(LINE)); }
+          | tFORWARD type '<' types '>' tIDENTIFIER         { $$ = new p6::func_declaration_node(LINE, false, $2, $6, $4); }
+          | tFORWARD tTYPEVOID '<' types '>' tIDENTIFIER    { $$ = new p6::func_declaration_node(LINE, false, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
+          | tEXTERN type '<' '>' tIDENTIFIER                { $$ = new p6::func_declaration_node(LINE, true, $2, $5, new cdk::sequence_node(LINE)); }
+          | tEXTERN tTYPEVOID '<' '>' tIDENTIFIER           { $$ = new p6::func_declaration_node(LINE, true, cdk::primitive_type::create(0, cdk::TYPE_VOID), $5, new cdk::sequence_node(LINE)); }
+          | tEXTERN type '<' types '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, true, $2, $6, $4); }
+          | tEXTERN tTYPEVOID '<' types '>' tIDENTIFIER     { $$ = new p6::func_declaration_node(LINE, true, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
+          ;
+
+var_decl : type tIDENTIFIER                     { $$ = new p6::var_declaration_node(LINE, false, false, $1, $2, nullptr); }
+         | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, false, false, $1, $2, $4); }
+         | tPUBLIC type tIDENTIFIER             { $$ = new p6::var_declaration_node(LINE, true, false, $2, $3, nullptr); }
+         | tPUBLIC type tIDENTIFIER '=' expr    { $$ = new p6::var_declaration_node(LINE, true, false, $2, $3, $5); }
+         | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, false, false, nullptr, $2, $4); }
+         | tPUBLIC tAUTO tIDENTIFIER '=' expr   { $$ = new p6::var_declaration_node(LINE, true, false, nullptr, $3, $5); }
          ;
 
 
+types
+     : type            { $$ = new cdk::sequence_node(LINE); /* placeholder */ }
+     | types ',' type  { $$ = $1; /* placeholder */ }
+     ;
 
 
 type : tTYPEINT               { $$ = cdk::primitive_type::create(4, cdk::TYPE_INT); }

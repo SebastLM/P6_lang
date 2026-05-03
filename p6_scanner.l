@@ -40,6 +40,9 @@
 "stop"                 return tSTOP;
 "return"               return tRETURN;
 
+"forward"              return tFORWARD;
+"extern"               return tEXTERN;
+
 "public"               return tPUBLIC;
 "auto"                 return tAUTO;
 
