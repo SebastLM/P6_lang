@@ -271,6 +271,11 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
   // TODO
 }
 
+//---------------------------------------------------------------------------
+
+void p6::type_checker::do_input_node(p6::input_node *const node, int lvl) {
+  // TODO
+}
 
 void p6::type_checker::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   // TODO

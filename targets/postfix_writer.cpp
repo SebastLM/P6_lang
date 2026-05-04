@@ -361,6 +361,13 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
   // TODO
 }
 
+//---------------------------------------------------------------------------
+
+void p6::postfix_writer::do_input_node(p6::input_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
+}
+
+
 void p6::postfix_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   // TODO

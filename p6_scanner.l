@@ -33,6 +33,7 @@
 "!!"                   return tPRINTNL; 
 "!"                    return tPRINT; 
 "read"                 return tREAD; 
+"input"                return tINPUT; 
 "begin"                return tBEGIN; 
 "end"                  return tEND; 
 "next"                 return tNEXT;
