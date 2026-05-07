@@ -311,8 +311,8 @@ void p6::xml_writer::do_return_node(p6::return_node * const node, int lvl) {
 void p6::xml_writer::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   os() << std::string(lvl, ' ') << "<var_declaration_node name='" << node->name() 
-                                << "' is_extern='" << node->is_extern() 
-                                << "' is_public='" << node->is_public() 
+                                // << "' is_auto='" << node->is_auto() 
+                                // << "' qualifier='" << node->qualifier() 
                                 << "'>" << std::endl;
   openTag("value", lvl + 2);
     if (node->value() != nullptr) { node->value()->accept(this, lvl+4); }
