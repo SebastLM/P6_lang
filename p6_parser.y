@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tELIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tNULL tAUTO tPUBLIC tEXTERN tFORWARD tARROW
+%token tWHILE tIF tELIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tNULL tAUTO tPUBLIC tPRIVATE tEXTERN tFORWARD tARROW
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -98,12 +98,13 @@ func_call : tIDENTIFIER '('  ')'              { $$ = new p6::func_call_node(LINE
           ;
 
 
-var_decl : type tIDENTIFIER                     { $$ = new p6::var_declaration_node(LINE, false, false, $1, $2, nullptr); }
-         | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, false, false, $1, $2, $4); }
-         | tPUBLIC type tIDENTIFIER             { $$ = new p6::var_declaration_node(LINE, true, false, $2, $3, nullptr); }
-         | tPUBLIC type tIDENTIFIER '=' expr    { $$ = new p6::var_declaration_node(LINE, true, false, $2, $3, $5); }
-         | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, false, false, nullptr, $2, $4); }
-         | tPUBLIC tAUTO tIDENTIFIER '=' expr   { $$ = new p6::var_declaration_node(LINE, true, false, nullptr, $3, $5); }
+var_decl : type tIDENTIFIER                     { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, nullptr); }
+         | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, $4); }
+         | tPUBLIC type tIDENTIFIER             { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, $2, $3, nullptr); }
+         | tPUBLIC type tIDENTIFIER '=' expr    { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, $2, $3, $5); }
+         | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, tPRIVATE, true, nullptr, $2, $4); }
+         | tPUBLIC tAUTO tIDENTIFIER '=' expr   { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, nullptr, $3, $5); }
+         | tFORWARD type tIDENTIFIER            { $$ = new p6::var_declaration_node(LINE, tFORWARD, false, $2, $3, nullptr); }
          ;
 
 
