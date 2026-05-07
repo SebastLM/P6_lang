@@ -173,15 +173,15 @@ void p6::type_checker::do_print_node(p6::print_node *const node, int lvl) {
   node->argument()->accept(this, lvl + 2);
 }
 
-//---------------------------------------------------------------------------
+// //---------------------------------------------------------------------------
 
-void p6::type_checker::do_read_node(p6::read_node *const node, int lvl) {
-  try {
-    node->argument()->accept(this, lvl);
-  } catch (const std::string &id) {
-    throw "undeclared variable '" + id + "'";
-  }
-}
+// void p6::type_checker::do_read_node(p6::read_node *const node, int lvl) {
+//   try {
+//     node->argument()->accept(this, lvl);
+//   } catch (const std::string &id) {
+//     throw "undeclared variable '" + id + "'";
+//   }
+// }
 
 //---------------------------------------------------------------------------
 

@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tREAD tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC tEXTERN tFORWARD tARROW
+%token tWHILE tIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC tEXTERN tFORWARD tARROW
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -145,7 +145,6 @@ type : tTYPEINT               { $$ = cdk::primitive_type::create(4, cdk::TYPE_IN
 stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1); }
      | expr tPRINT                      { $$ = new p6::print_node(LINE, $1, false); }
      | expr tPRINTNL                    { $$ = new p6::print_node(LINE, $1, true); }
-     | tREAD lval ';'                   { $$ = new p6::read_node(LINE, $2); }
      | tNEXT ';'                        { $$ = new p6::next_node(LINE); }
      | tNEXT tINTEGER ';'               { $$ = new p6::next_node(LINE, $2); }
      | tSTOP ';'                        { $$ = new p6::stop_node(LINE); }

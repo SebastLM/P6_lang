@@ -164,14 +164,14 @@ void p6::xml_writer::do_print_node(p6::print_node * const node, int lvl) {
   closeTag(node, lvl);
 }
 
-//---------------------------------------------------------------------------
+// //---------------------------------------------------------------------------
 
-void p6::xml_writer::do_read_node(p6::read_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  openTag(node, lvl);
-  node->argument()->accept(this, lvl + 2);
-  closeTag(node, lvl);
-}
+// void p6::xml_writer::do_read_node(p6::read_node * const node, int lvl) {
+//   ASSERT_SAFE_EXPRESSIONS;
+//   openTag(node, lvl);
+//   node->argument()->accept(this, lvl + 2);
+//   closeTag(node, lvl);
+// }
 
 //---------------------------------------------------------------------------
 
