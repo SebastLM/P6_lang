@@ -50,6 +50,7 @@
 "int"                  return tTYPEINT;
 "real"                 return tTYPEREAL;
 "string"               return tTYPESTRING;
+"null"                 return tNULL;
 
 
 

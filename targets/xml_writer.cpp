@@ -46,6 +46,11 @@ void p6::xml_writer::do_string_node(cdk::string_node * const node, int lvl) {
   process_literal(node, lvl);
 }
 
+void p6::xml_writer::do_null_node(p6::null_node * const node, int lvl) {
+  // TODO
+}
+
+
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_unary_operation(cdk::unary_operation_node * const node, int lvl) {

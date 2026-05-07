@@ -44,6 +44,11 @@ void p6::type_checker::do_string_node(cdk::string_node *const node, int lvl) {
   node->type(cdk::primitive_type::create(4, cdk::TYPE_STRING));
 }
 
+void p6::type_checker::do_null_node(p6::null_node *const node, int lvl) {
+  ASSERT_UNSPEC;
+  // TODO
+}
+
 //---------------------------------------------------------------------------
 
 void p6::type_checker::processUnaryExpression(cdk::unary_operation_node *const node, int lvl) {
