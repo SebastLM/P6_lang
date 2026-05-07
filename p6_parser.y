@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC tEXTERN tFORWARD tARROW
+%token tWHILE tIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC tEXTERN tFORWARD 
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -76,10 +76,10 @@ declaration : var_decl ';'       { $$ = $1; }
             ;
 
 
-func_def : tPUBLIC tIDENTIFIER '('  ')' tARROW type block         { $$ = new p6::func_definition_node(LINE, true, $6, $2, new cdk::sequence_node(LINE), $7); }
-         | tIDENTIFIER '('  ')' tARROW type block                 { $$ = new p6::func_definition_node(LINE, false, $5, $1, new cdk::sequence_node(LINE), $6); }
-         | tPUBLIC tIDENTIFIER '(' params ')' tARROW type block   { $$ = new p6::func_definition_node(LINE, true, $7, $2, $4, $8); }
-         | tIDENTIFIER '(' params ')' tARROW type block           { $$ = new p6::func_definition_node(LINE, false, $6, $1, $3, $7); }
+func_def : tPUBLIC tIDENTIFIER '('  ')' "->" type block         { $$ = new p6::func_definition_node(LINE, true, $6, $2, new cdk::sequence_node(LINE), $7); }
+         | tIDENTIFIER '('  ')' "->" type block                 { $$ = new p6::func_definition_node(LINE, false, $5, $1, new cdk::sequence_node(LINE), $6); }
+         | tPUBLIC tIDENTIFIER '(' params ')' "->" type block   { $$ = new p6::func_definition_node(LINE, true, $7, $2, $4, $8); }
+         | tIDENTIFIER '(' params ')' "->" type block           { $$ = new p6::func_definition_node(LINE, false, $6, $1, $3, $7); }
          ;
 
 

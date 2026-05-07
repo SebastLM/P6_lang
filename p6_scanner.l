@@ -51,7 +51,6 @@
 "real"                 return tTYPEREAL;
 "string"               return tTYPESTRING;
 
-"->"                   return tARROW;
 
 
 [A-Za-z][A-Za-z0-9_]*  yylval.s = new std::string(yytext); return tIDENTIFIER;
