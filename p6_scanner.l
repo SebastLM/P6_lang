@@ -11,7 +11,7 @@
 // don't change this
 #define yyerror LexerError
 %}
-%x X_STRING X_COMMENT
+%x X_STRING X_COMMENT X_STRING_BACKSLASH
 %%
   yydebug=1; set_debug(1);
 
@@ -59,10 +59,24 @@
 [A-Za-z][A-Za-z0-9_]*  yylval.s = new std::string(yytext); return tIDENTIFIER;
 
 \"                     yy_push_state(X_STRING); yylval.s = new std::string("");
+<X_STRING>\\           yy_push_state(X_STRING_BACKSLASH);
 <X_STRING>\"           yy_pop_state(); return tSTRING;
-<X_STRING>\\\"         *yylval.s += yytext + 1;
 <X_STRING>.            *yylval.s += yytext;
-<X_STRING>\n           yyerror("newline in string");
+
+
+<X_STRING_BACKSLASH>n           { *yylval.s += '\n'; yy_pop_state(); }
+<X_STRING_BACKSLASH>r           { *yylval.s += '\r'; yy_pop_state(); }
+<X_STRING_BACKSLASH>t           { *yylval.s += '\t'; yy_pop_state(); }
+<X_STRING_BACKSLASH>\"          { *yylval.s += '"'; yy_pop_state();  }
+<X_STRING_BACKSLASH>\\0         { yy_pop_state(); yy_pop_state(); return tSTRING; }
+<X_STRING_BACKSLASH>\\          { *yylval.s += '\\'; yy_pop_state(); }
+
+<X_STRING_BACKSLASH>[0-7]{1,3}  {
+                            *yylval.s += (char)(unsigned char)strtoul(yytext, nullptr, 8);
+                            yy_pop_state();
+                          }
+
+<X_STRING_BACKSLASH>.         *yylval.s += yytext[0]; yy_pop_state();
 
 [0-9]+                 yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;
 
