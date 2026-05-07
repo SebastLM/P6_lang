@@ -56,6 +56,10 @@ void p6::postfix_writer::do_string_node(cdk::string_node * const node, int lvl) 
   _pf.ADDR(mklbl(lbl1)); // the string to be printed
 }
 
+void p6::postfix_writer::do_null_node(p6::null_node * const node, int lvl) {
+  // TODO
+}
+
 //---------------------------------------------------------------------------
 
 void p6::postfix_writer::do_unary_minus_node(cdk::unary_minus_node * const node, int lvl) {

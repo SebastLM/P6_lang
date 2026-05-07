@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tAUTO tPUBLIC tEXTERN tFORWARD tARROW
+%token tWHILE tIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tNULL tAUTO tPUBLIC tEXTERN tFORWARD tARROW
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -166,6 +166,7 @@ exprs  : expr                { $$ = new cdk::sequence_node(LINE, $1);}
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | tINPUT                { $$ = new p6::input_node(LINE); }
      | string                { $$ = new cdk::string_node(LINE, $1); }
+     | tNULL                 { $$ = new p6::null_node(LINE); }
      | tSIZEOF '(' expr ')'  { $$ = new p6::sizeof_node(LINE, $3); }
      | '[' expr ']'          { $$ = new p6::alloc_node(LINE, $2); }
      | lval '?'              { $$ = new p6::addressOf_node(LINE, $1); }
