@@ -30,6 +30,7 @@
 "while"                return tWHILE; 
 "if"                   return tIF; 
 "else"                 return tELSE; 
+"elif"                 return tELIF;
 "!!"                   return tPRINTNL; 
 "!"                    return tPRINT; 
 "input"                return tINPUT; 

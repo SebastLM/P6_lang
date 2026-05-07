@@ -34,7 +34,7 @@
 
 %token <i> tINTEGER
 %token <s> tIDENTIFIER tSTRING
-%token tWHILE tIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tNULL tAUTO tPUBLIC tEXTERN tFORWARD
+%token tWHILE tIF tELIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tNULL tAUTO tPUBLIC tEXTERN tFORWARD
 
 %nonassoc tIFX
 %nonassoc tELSE
@@ -45,7 +45,7 @@
 %left '*' '/' '%'
 %nonassoc tUNARY
 
-%type <node> stmt program declaration var_decl func_decl func_def param block
+%type <node> stmt elif_chain program declaration var_decl func_decl func_def param block
 %type <sequence> decls list types params stmts exprs
 %type <expression> expr func_call
 %type <lvalue> lval
@@ -153,10 +153,14 @@ stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1)
      | tRETURN expr ';'                 { $$ = new p6::return_node(LINE, $2); }
      | tWHILE '(' expr ')' stmt         { $$ = new p6::while_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt %prec tIFX { $$ = new p6::if_node(LINE, $3, $5); }
-     | tIF '(' expr ')' stmt tELSE stmt { $$ = new p6::if_else_node(LINE, $3, $5, $7); }
+     | tIF '(' expr ')' stmt elif_chain { $$ = new p6::if_else_node(LINE, $3, $5, $6); }
      | '{' list '}'                     { $$ = $2; }
      ;
 
+elif_chain : tELSE stmt                           { $$ = $2; }
+           | tELIF '(' expr ')' stmt              { $$ = new p6::if_node(LINE, $3, $5);  }
+           | tELIF '(' expr ')' stmt elif_chain   { $$ = new p6::if_else_node(LINE, $3, $5, $6); }
+           ;
 
 exprs  : expr                { $$ = new cdk::sequence_node(LINE, $1);}
        | expr ',' exprs      { $$ = new cdk::sequence_node(LINE, $1, $3);}
