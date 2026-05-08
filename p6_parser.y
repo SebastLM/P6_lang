@@ -40,7 +40,7 @@
 %nonassoc tELSE
 
 %right '='
-%left tGE tLE tEQ tNE '>' '<'
+%left tGE tLE tEQ tNE tAND '>' '<'
 %left '+' '-'
 %left '*' '/' '%'
 %nonassoc tUNARY
@@ -107,6 +107,8 @@ var_decl_global : type tIDENTIFIER                     { $$ = new p6::var_declar
                 | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, $4); }
                 | tPUBLIC type tIDENTIFIER             { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, $2, $3, nullptr); }
                 | tPUBLIC type tIDENTIFIER '=' expr    { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, $2, $3, $5); }
+                | tIDENTIFIER '=' expr                 { $$ = new p6::var_declaration_node(LINE, tPRIVATE, true, nullptr, $1, $3); }
+                | tPUBLIC tIDENTIFIER '=' expr         { $$ = new p6::var_declaration_node(LINE, tPUBLIC, true, nullptr, $2, $4); }
                 | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, tPRIVATE, true, nullptr, $2, $4); }
                 | tPUBLIC tAUTO tIDENTIFIER '=' expr   { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, nullptr, $3, $5); }
                 | tFORWARD type tIDENTIFIER            { $$ = new p6::var_declaration_node(LINE, tFORWARD, false, $2, $3, nullptr); }
@@ -192,6 +194,7 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | expr tLE expr         { $$ = new cdk::le_node(LINE, $1, $3); }
      | expr tNE expr         { $$ = new cdk::ne_node(LINE, $1, $3); }
      | expr tEQ expr         { $$ = new cdk::eq_node(LINE, $1, $3); }
+     | expr tAND expr        { $$ = new cdk::and_node(LINE, $1, $3); }
      | '(' expr ')'          { $$ = $2; }
      | lval                  { $$ = new cdk::rvalue_node(LINE, $1); }
      | lval '=' expr         { $$ = new cdk::assignment_node(LINE, $1, $3); }

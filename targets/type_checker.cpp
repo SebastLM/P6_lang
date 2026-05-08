@@ -26,7 +26,9 @@ void p6::type_checker::do_not_node(cdk::not_node *const node, int lvl) {
   // TODO
 }
 void p6::type_checker::do_and_node(cdk::and_node *const node, int lvl) {
+  ASSERT_UNSPEC;
   // TODO
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
 }
 void p6::type_checker::do_or_node(cdk::or_node *const node, int lvl) {
   // TODO

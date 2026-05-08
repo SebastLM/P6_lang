@@ -27,6 +27,7 @@
 "=="                   return tEQ; 
 "!="                   return tNE;
 "->"                   return tARROW;
+"&&"                   return tAND;
 
 "while"                return tWHILE; 
 "if"                   return tIF; 
