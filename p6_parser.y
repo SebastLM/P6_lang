@@ -83,14 +83,14 @@ func_def : tPUBLIC tIDENTIFIER '('  ')' tARROW type block         { $$ = new p6:
          ;
 
 
-func_decl : tFORWARD type '<' '>' tIDENTIFIER               { $$ = new p6::func_declaration_node(LINE, false, $2, $5, new cdk::sequence_node(LINE)); }
-          | tFORWARD tTYPEVOID '<' '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, false, cdk::primitive_type::create(0, cdk::TYPE_VOID), $5, new cdk::sequence_node(LINE)); }
-          | tFORWARD type '<' types '>' tIDENTIFIER         { $$ = new p6::func_declaration_node(LINE, false, $2, $6, $4); }
-          | tFORWARD tTYPEVOID '<' types '>' tIDENTIFIER    { $$ = new p6::func_declaration_node(LINE, false, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
-          | tEXTERN type '<' '>' tIDENTIFIER                { $$ = new p6::func_declaration_node(LINE, true, $2, $5, new cdk::sequence_node(LINE)); }
-          | tEXTERN tTYPEVOID '<' '>' tIDENTIFIER           { $$ = new p6::func_declaration_node(LINE, true, cdk::primitive_type::create(0, cdk::TYPE_VOID), $5, new cdk::sequence_node(LINE)); }
-          | tEXTERN type '<' types '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, true, $2, $6, $4); }
-          | tEXTERN tTYPEVOID '<' types '>' tIDENTIFIER     { $$ = new p6::func_declaration_node(LINE, true, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
+func_decl : tFORWARD type '<' '>' tIDENTIFIER               { $$ = new p6::func_declaration_node(LINE, tFORWARD, $2, $5, new cdk::sequence_node(LINE)); }
+          | tFORWARD tTYPEVOID '<' '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, tFORWARD, cdk::primitive_type::create(0, cdk::TYPE_VOID), $5, new cdk::sequence_node(LINE)); }
+          | tFORWARD type '<' types '>' tIDENTIFIER         { $$ = new p6::func_declaration_node(LINE, tFORWARD, $2, $6, $4); }
+          | tFORWARD tTYPEVOID '<' types '>' tIDENTIFIER    { $$ = new p6::func_declaration_node(LINE, tFORWARD, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
+          | tEXTERN type '<' '>' tIDENTIFIER                { $$ = new p6::func_declaration_node(LINE, tEXTERN, $2, $5, new cdk::sequence_node(LINE)); }
+          | tEXTERN tTYPEVOID '<' '>' tIDENTIFIER           { $$ = new p6::func_declaration_node(LINE, tEXTERN, cdk::primitive_type::create(0, cdk::TYPE_VOID), $5, new cdk::sequence_node(LINE)); }
+          | tEXTERN type '<' types '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, tEXTERN, $2, $6, $4); }
+          | tEXTERN tTYPEVOID '<' types '>' tIDENTIFIER     { $$ = new p6::func_declaration_node(LINE, tEXTERN, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
           ;
 
 func_call : tIDENTIFIER '('  ')'              { $$ = new p6::func_call_node(LINE, $1,  new cdk::sequence_node(LINE));}

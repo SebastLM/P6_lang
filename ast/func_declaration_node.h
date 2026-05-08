@@ -7,21 +7,21 @@
 namespace p6 {
 
   class func_declaration_node : public cdk::basic_node {
-    bool _is_extern;
+    int _qualifier;
     std::shared_ptr<cdk::basic_type> _type;
     std::string _name;
     cdk::sequence_node *_params;
 
   public:
-    func_declaration_node(int lineno, bool is_extern,
+    func_declaration_node(int lineno, int qualifier,
                             std::shared_ptr<cdk::basic_type> type,
                             std::string *name,
                             cdk::sequence_node *params) :
-        cdk::basic_node(lineno), _is_extern(is_extern),
+        cdk::basic_node(lineno), _qualifier(qualifier),
         _type(type), _name(*name), _params(params) {}
 
   public:
-    bool is_extern()  { return _is_extern; }
+    int qualifier()  { return _qualifier; }
 
     std::shared_ptr<cdk::basic_type> type() { return _type; }
 
