@@ -15,7 +15,7 @@ void p6::xml_writer::do_double_node(cdk::double_node * const node, int lvl) {
   // TODO
 }
 void p6::xml_writer::do_not_node(cdk::not_node * const node, int lvl) {
-  // TODO
+  do_unary_operation(node, lvl);
 }
 void p6::xml_writer::do_and_node(cdk::and_node * const node, int lvl) {
   openTag(node, lvl);

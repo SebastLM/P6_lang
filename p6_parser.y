@@ -186,6 +186,7 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | lval '?'              { $$ = new p6::addressOf_node(LINE, $1); }
      | '-' expr %prec tUNARY { $$ = new cdk::unary_minus_node(LINE, $2); }
      | '+' expr %prec tUNARY { $$ = new cdk::unary_plus_node(LINE, $2); }
+     | '~' expr              { $$ = new cdk::not_node(LINE, $2); }
      | expr '+' expr         { $$ = new cdk::add_node(LINE, $1, $3); }
      | expr '-' expr         { $$ = new cdk::sub_node(LINE, $1, $3); }
      | expr '*' expr         { $$ = new cdk::mul_node(LINE, $1, $3); }

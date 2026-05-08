@@ -17,6 +17,7 @@ void p6::postfix_writer::do_double_node(cdk::double_node * const node, int lvl) 
 }
 
 void p6::postfix_writer::do_not_node(cdk::not_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
 
