@@ -26,6 +26,7 @@ void p6::postfix_writer::do_and_node(cdk::and_node * const node, int lvl) {
 }
 
 void p6::postfix_writer::do_or_node(cdk::or_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
 

@@ -24,7 +24,10 @@ void p6::xml_writer::do_and_node(cdk::and_node * const node, int lvl) {
   closeTag(node, lvl);
 }
 void p6::xml_writer::do_or_node(cdk::or_node * const node, int lvl) {
-  // TODO
+  openTag(node, lvl);
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+  closeTag(node, lvl);
 }
 
 //---------------------------------------------------------------------------

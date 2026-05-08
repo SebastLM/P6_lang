@@ -28,6 +28,7 @@
 "!="                   return tNE;
 "->"                   return tARROW;
 "&&"                   return tAND;
+"||"                   return tOR;
 
 "while"                return tWHILE; 
 "if"                   return tIF; 
