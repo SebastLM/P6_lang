@@ -152,8 +152,8 @@ type : tTYPEINT               { $$ = cdk::primitive_type::create(4, cdk::TYPE_IN
 
 
 stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1); }
-     | expr tPRINT                      { $$ = new p6::print_node(LINE, $1, false); }
-     | expr tPRINTNL                    { $$ = new p6::print_node(LINE, $1, true); }
+     | exprs tPRINT                     { $$ = new p6::print_node(LINE, $1, false); }
+     | exprs tPRINTNL                   { $$ = new p6::print_node(LINE, $1, true); }
      | tNEXT ';'                        { $$ = new p6::next_node(LINE); }
      | tNEXT tINTEGER ';'               { $$ = new p6::next_node(LINE, $2); }
      | tSTOP ';'                        { $$ = new p6::stop_node(LINE); }
@@ -173,7 +173,7 @@ elif_chain : tELSE stmt                           { $$ = $2; }
            ;
 
 exprs  : expr                { $$ = new cdk::sequence_node(LINE, $1);}
-       | expr ',' exprs      { $$ = new cdk::sequence_node(LINE, $1, $3);}
+       | exprs ',' expr      { $$ = new cdk::sequence_node(LINE, $3, $1);}
        ;
 
 
