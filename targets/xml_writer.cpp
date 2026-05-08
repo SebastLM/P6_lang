@@ -268,7 +268,9 @@ void p6::xml_writer::do_addressOf_node(p6::addressOf_node * const node, int lvl)
 
 void p6::xml_writer::do_index_node(p6::index_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
   // TODO
+  closeTag(node, lvl);
 }
 
 //---------------------------------------------------------------------------

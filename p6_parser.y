@@ -100,16 +100,19 @@ func_call : tIDENTIFIER '('  ')'              { $$ = new p6::func_call_node(LINE
 var_decl_local : type tIDENTIFIER                     { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, nullptr); }
                | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, $4); }
                | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, tPRIVATE, true, nullptr, $2, $4); }
+               | tIDENTIFIER '=' expr                 { $$ = new p6::var_declaration_node(LINE, tPUBLIC, true, nullptr, $1, $3); }
+               | tPUBLIC tIDENTIFIER '=' expr         { $$ = new p6::var_declaration_node(LINE, tPUBLIC, true, nullptr, $2, $4); }
+               | tPUBLIC tAUTO tIDENTIFIER '=' expr   { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, nullptr, $3, $5); }
                ;
 
 
-var_decl_global : type tIDENTIFIER                     { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, nullptr); }
-                | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, $4); }
+var_decl_global : type tIDENTIFIER                     { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, $1, $2, nullptr); }
+                | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, $1, $2, $4); }
                 | tPUBLIC type tIDENTIFIER             { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, $2, $3, nullptr); }
                 | tPUBLIC type tIDENTIFIER '=' expr    { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, $2, $3, $5); }
-                | tIDENTIFIER '=' expr                 { $$ = new p6::var_declaration_node(LINE, tPRIVATE, true, nullptr, $1, $3); }
+                | tIDENTIFIER '=' expr                 { $$ = new p6::var_declaration_node(LINE, tPUBLIC, true, nullptr, $1, $3); }
                 | tPUBLIC tIDENTIFIER '=' expr         { $$ = new p6::var_declaration_node(LINE, tPUBLIC, true, nullptr, $2, $4); }
-                | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, tPRIVATE, true, nullptr, $2, $4); }
+                | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, tPUBLIC, true, nullptr, $2, $4); }
                 | tPUBLIC tAUTO tIDENTIFIER '=' expr   { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, nullptr, $3, $5); }
                 | tFORWARD type tIDENTIFIER            { $$ = new p6::var_declaration_node(LINE, tFORWARD, false, $2, $3, nullptr); }
                 ;
@@ -201,8 +204,8 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      | func_call             { $$ = $1; }
      ;
 
-lval : tIDENTIFIER             { $$ = new cdk::variable_node(LINE, $1); }
-     | expr '[' expr ']'       { $$ = new p6::index_node(LINE, $1, $3); }
+lval : tIDENTIFIER             { $$ = new cdk::variable_node(LINE, *$1); delete $1; }
+     | lval '[' expr ']'       { $$ = new p6::index_node(LINE, new cdk::rvalue_node(LINE, $1), $3); }
      ;
 
 string : string tSTRING      { $$ = new std::string(*$1 + *$2); }
