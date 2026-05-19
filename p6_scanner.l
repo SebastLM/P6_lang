@@ -12,6 +12,12 @@
 #define yyerror LexerError
 %}
 %x X_STRING X_COMMENT X_STRING_BACKSLASH
+
+DIGIT				[0-9]
+EXPONENT    [eE][-+]?{DIGIT}+
+REAL				{DIGIT}+{EXPONENT}|({DIGIT}+"."{DIGIT}*|{DIGIT}*"."{DIGIT}+){EXPONENT}?
+INT         [1-9]{DIGIT}*|0   
+
 %%
   yydebug=1; set_debug(1);
 
@@ -81,8 +87,8 @@
 
 <X_STRING_BACKSLASH>.         *yylval.s += yytext[0]; yy_pop_state();
 
-[0-9]+                 yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;
-
+{INT}               		  { yylval.i = strtol(yytext, nullptr, 10);	if(errno == ERANGE) yyerror("Overflow..."); return tINTEGER;}
+{REAL}               		 	{ yylval.d = strtod(yytext, nullptr);		if(errno == ERANGE) yyerror("Overflow..."); return tREAL;}
 
 [-()<>=+*/%~;{},.\[\]?]       return *yytext;
 
