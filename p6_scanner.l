@@ -21,6 +21,7 @@
 <X_COMMENT>"*/"        yy_pop_state();
 <X_COMMENT>.           ;
 <X_COMMENT>\n          ;
+"//".*$                { ; /* ignore comments */}                       
 
 ">="                   return tGE; 
 "<="                   return tLE; 
@@ -81,6 +82,7 @@
 <X_STRING_BACKSLASH>.         *yylval.s += yytext[0]; yy_pop_state();
 
 [0-9]+                 yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;
+
 
 [-()<>=+*/%~;{},.\[\]?]       return *yytext;
 
