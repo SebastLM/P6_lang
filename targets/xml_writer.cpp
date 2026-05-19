@@ -12,7 +12,7 @@ void p6::xml_writer::do_data_node(cdk::data_node * const node, int lvl) {
   // TODO
 }
 void p6::xml_writer::do_double_node(cdk::double_node * const node, int lvl) {
-  // TODO
+  process_literal(node, lvl);
 }
 void p6::xml_writer::do_not_node(cdk::not_node * const node, int lvl) {
   do_unary_operation(node, lvl);
