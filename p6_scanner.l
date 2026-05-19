@@ -16,7 +16,7 @@
 DIGIT				[0-9]
 EXPONENT    [eE][-+]?{DIGIT}+
 REAL				{DIGIT}+{EXPONENT}|({DIGIT}+"."{DIGIT}*|{DIGIT}*"."{DIGIT}+){EXPONENT}?
-INT         [1-9]{DIGIT}*|0   
+INT         [0-9]{DIGIT}*|0
 
 %%
   yydebug=1; set_debug(1);
