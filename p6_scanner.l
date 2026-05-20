@@ -16,7 +16,9 @@
 DIGIT				[0-9]
 EXPONENT    [eE][-+]?{DIGIT}+
 REAL				{DIGIT}+{EXPONENT}|({DIGIT}+"."{DIGIT}*|{DIGIT}*"."{DIGIT}+){EXPONENT}?
-INT         [0-9]{DIGIT}*|0
+INT         [1-9]{DIGIT}*|0
+BASE9        0[0-8]*
+
 
 %%
   yydebug=1; set_debug(1);
@@ -87,8 +89,9 @@ INT         [0-9]{DIGIT}*|0
 
 <X_STRING_BACKSLASH>.         *yylval.s += yytext[0]; yy_pop_state();
 
-{INT}               		  { yylval.i = strtol(yytext, nullptr, 10);	if(errno == ERANGE) yyerror("Overflow..."); return tINTEGER;}
-{REAL}               		 	{ yylval.d = strtod(yytext, nullptr);		if(errno == ERANGE) yyerror("Overflow..."); return tREAL;}
+{INT}                     { yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;}
+{REAL}                    { yylval.d = strtod(yytext, nullptr);     return tREAL;}
+{BASE9}                   { yylval.i = strtol(yytext, nullptr, 9);  return tINTEGER;}
 
 [-()<>=+*/%~;{},.\[\]?]       return *yytext;
 
