@@ -11,7 +11,7 @@
 // don't change this
 #define yyerror LexerError
 %}
-%x X_STRING X_COMMENT X_STRING_BACKSLASH
+%x X_STRING X_COMMENT X_STRING_BACKSLASH X_INVALID_STRING
 
 DIGIT				[0-9]
 EXPONENT    [eE][-+]?{DIGIT}+
@@ -74,12 +74,15 @@ BASE9        0[0-8]*
 <X_STRING>\"           yy_pop_state(); return tSTRING;
 <X_STRING>.            *yylval.s += yytext;
 
+<X_INVALID_STRING>\"                 yy_pop_state(); return tSTRING;
+<X_INVALID_STRING>.                  ;
+<X_INVALID_STRING>\n                 { yyerror("Unterminated string literal"); yy_pop_state(); }
 
 <X_STRING_BACKSLASH>n           { *yylval.s += '\n'; yy_pop_state(); }
 <X_STRING_BACKSLASH>r           { *yylval.s += '\r'; yy_pop_state(); }
 <X_STRING_BACKSLASH>t           { *yylval.s += '\t'; yy_pop_state(); }
 <X_STRING_BACKSLASH>\"          { *yylval.s += '"'; yy_pop_state();  }
-<X_STRING_BACKSLASH>\\0         { yy_pop_state(); yy_pop_state(); return tSTRING; }
+<X_STRING_BACKSLASH>0           { yy_pop_state(); yy_pop_state(); yy_push_state(X_INVALID_STRING); }
 <X_STRING_BACKSLASH>\\          { *yylval.s += '\\'; yy_pop_state(); }
 
 <X_STRING_BACKSLASH>[0-7]{1,3}  {
