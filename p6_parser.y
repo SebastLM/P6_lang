@@ -40,10 +40,15 @@
 %nonassoc tELSE
 
 %right '='
-%left tGE tLE tEQ tNE tAND tOR '>' '<'
+%left tOR
+%left tAND 
+%left tNE tEQ
+%left '~'
+%left tLE tGE '>' '<'
 %left '+' '-'
 %left '*' '/' '%'
 %nonassoc tUNARY
+%left '[' ']' '(' ')'
 
 %type <node> stmt elif_chain program declarationGlobal var_decl_global var_decl_local func_decl func_def param block
 %type <sequence> decls_global list types params stmts exprs
@@ -208,8 +213,7 @@ expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
      ;
 
 lval : tIDENTIFIER                 { $$ = new cdk::variable_node(LINE, *$1); delete $1; }
-     | lval '[' expr ']'           { $$ = new p6::index_node(LINE, new cdk::rvalue_node(LINE, $1), $3); }
-     | '(' expr ')' '[' expr ']'   { $$ = new p6::index_node(LINE, $2, $5); }
+     | expr '[' expr ']'   { $$ = new p6::index_node(LINE, $1, $3); }
      ;
 
 string : string tSTRING      { $$ = new std::string(*$1 + *$2); }
