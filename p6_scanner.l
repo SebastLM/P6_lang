@@ -92,7 +92,7 @@ BALBASE3    0t[-+0]+
 <X_STRING_BACKSLASH>.         *yylval.s += yytext[0]; yy_pop_state();
 
 {INT}                     { yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;}
-{REAL}                    { yylval.d = strtod(yytext, nullptr);     return tREAL;}
+{REAL}                    { yylval.s = new std::string(yytext);     return tREAL;}
 {BASE9}                   { yylval.i = strtol(yytext, nullptr, 9);  return tINTEGER;}
 {BALBASE3}                {
                             yylval.i = 0;

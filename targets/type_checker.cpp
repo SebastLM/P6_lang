@@ -320,6 +320,7 @@ void p6::type_checker::do_balanced3_node(cdk::balanced3_node * const node, int l
 
 void p6::type_checker::do_takum3_node(cdk::takum3_node * const node, int lvl) {
   // TODO
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
 }
 
 void p6::type_checker::do_posit3_node(cdk::posit3_node * const node, int lvl) {

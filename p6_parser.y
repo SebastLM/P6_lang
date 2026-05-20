@@ -25,7 +25,6 @@
   //-- don't change *any* of these --- END!
 
   int                   i;          /* integer value */
-  double                d; 
   std::string          *s;          /* symbol name or string literal */
   cdk::basic_node      *node;       /* node pointer */
   cdk::sequence_node   *sequence;
@@ -34,8 +33,7 @@
 };
 
 %token <i> tINTEGER
-%token <d> tREAL
-%token <s> tIDENTIFIER tSTRING
+%token <s> tIDENTIFIER tSTRING tREAL
 %token tWHILE tIF tELIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tNULL tAUTO tPUBLIC tPRIVATE tEXTERN tFORWARD tARROW
 
 %nonassoc tIFX
@@ -180,7 +178,7 @@ exprs  : expr                { $$ = new cdk::sequence_node(LINE, $1);}
 
 
 expr : tINTEGER              { $$ = new cdk::integer_node(LINE, $1); }
-     | tREAL                 { $$ = new cdk::double_node(LINE, $1); }
+     | tREAL                 { $$ = new cdk::takum3_node(LINE, cdk::takum3_type::value_type($1->c_str())); delete $1; }
      | tINPUT                { $$ = new p6::input_node(LINE); }
      | string                { $$ = new cdk::string_node(LINE, $1); }
      | tNULL                 { $$ = new p6::null_node(LINE); }
