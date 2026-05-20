@@ -17,19 +17,18 @@ DIGIT				[0-9]
 EXPONENT    [eE][-+]?{DIGIT}+
 REAL				{DIGIT}+{EXPONENT}|({DIGIT}+"."{DIGIT}*|{DIGIT}*"."{DIGIT}+){EXPONENT}?
 INT         [1-9]{DIGIT}*|0
-BASE9        0[0-8]*
-
+BASE9       0[0-8]*
+BALBASE3    0t[-+0]+
 
 %%
   yydebug=1; set_debug(1);
 
-"--".*                 ; /* ignore comments */
 "/*"                   yy_push_state(X_COMMENT);
 <X_COMMENT>"/*"        yy_push_state(X_COMMENT);
 <X_COMMENT>"*/"        yy_pop_state();
 <X_COMMENT>.           ;
 <X_COMMENT>\n          ;
-"//".*$                { ; /* ignore comments */}                       
+"//".*$                { ; /* ignore comments */}
 
 ">="                   return tGE; 
 "<="                   return tLE; 
@@ -95,6 +94,20 @@ BASE9        0[0-8]*
 {INT}                     { yylval.i = strtol(yytext, nullptr, 10); return tINTEGER;}
 {REAL}                    { yylval.d = strtod(yytext, nullptr);     return tREAL;}
 {BASE9}                   { yylval.i = strtol(yytext, nullptr, 9);  return tINTEGER;}
+{BALBASE3}                {
+                            yylval.i = 0;
+                            for (const char* p = yytext + 2; *p; ++p) {
+                                int digit;
+                                switch (*p) {
+                                    case '+': digit = 1; break;
+                                    case '0': digit = 0; break;
+                                    case '-': digit = -1; break;
+                                    default: throw std::string("invalid ternary digit");
+                                }
+                                yylval.i = yylval.i * 3 + digit;
+                            }
+                            return tINTEGER;
+}
 
 [-()<>=+*/%~;{},.\[\]?]       return *yytext;
 
