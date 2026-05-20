@@ -8,7 +8,8 @@
 //---------------------------------------------------------------------------
 
 void p6::type_checker::do_sequence_node(cdk::sequence_node *const node, int lvl) {
-  // TODO
+  for (size_t i = 0; i < node->size(); i++)
+    node->node(i)->accept(this, lvl);
 }
 
 //---------------------------------------------------------------------------

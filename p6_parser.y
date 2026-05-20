@@ -37,21 +37,20 @@
 %token tWHILE tIF tELIF tPRINT tPRINTNL tINPUT tBEGIN tEND tNEXT tSTOP tRETURN tSIZEOF tTYPEVOID tTYPEINT tTYPEREAL tTYPESTRING tNULL tAUTO tPUBLIC tPRIVATE tEXTERN tFORWARD tARROW
 
 %nonassoc tIFX
-%nonassoc tELSE
-
+%nonassoc tELIF tELSE
 %right '='
 %left tOR
 %left tAND 
 %left tNE tEQ
 %left '~'
-%left tLE tGE '>' '<'
+%left '<' tLE tGE '>' 
 %left '+' '-'
 %left '*' '/' '%'
 %nonassoc tUNARY
 %left '[' ']' '(' ')'
 
-%type <node> stmt elif_chain program declarationGlobal var_decl_global var_decl_local func_decl func_def param block
-%type <sequence> decls_global list types params stmts exprs
+%type <node> stmt elif_chain program declarationGlobal var_decl_global var_decl_local func_decl func_def param block block_contents
+%type <sequence> decls_global types params stmts exprs var_decls_local
 %type <expression> expr func_call
 %type <lvalue> lval
 %type <s> string
@@ -62,23 +61,24 @@
 %}
 %%
 
-program : decls_global tBEGIN list tEND { compiler->ast(new p6::program_node(LINE, $3)); }
-        | tBEGIN list tEND { compiler->ast(new p6::program_node(LINE, $2)); }
+program : decls_global tBEGIN block_contents tEND { compiler->ast(new p6::program_node(LINE, $3)); }
+        | tBEGIN block_contents tEND { compiler->ast(new p6::program_node(LINE, $2)); }
         ;
 
 decls_global : declarationGlobal        { }
           | decls_global declarationGlobal  { }
           ;
 
-list : stmt      { $$ = new cdk::sequence_node(LINE, $1); }
-     | list stmt { $$ = new cdk::sequence_node(LINE, $2, $1); }
-     ;
-
-
 declarationGlobal : func_def              { $$ = $1; }
                   | func_decl ';'         { $$ = $1; }
                   | var_decl_global ';'   { $$ = $1; }
                   ;
+
+block_contents :                          { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), new cdk::sequence_node(LINE)); }
+               | var_decls_local stmts    { $$ = new p6::block_node(LINE, $1, $2); }
+               | stmts                    { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), $1); }
+               | var_decls_local          { $$ = new p6::block_node(LINE, $1, new cdk::sequence_node(LINE)); }
+               ;
 
 
 func_def : tPUBLIC tIDENTIFIER '('  ')' tARROW type block         { $$ = new p6::func_definition_node(LINE, true, $6, $2, new cdk::sequence_node(LINE), $7); }
@@ -89,25 +89,22 @@ func_def : tPUBLIC tIDENTIFIER '('  ')' tARROW type block         { $$ = new p6:
 
 
 func_decl : tFORWARD type '<' '>' tIDENTIFIER               { $$ = new p6::func_declaration_node(LINE, tFORWARD, $2, $5, new cdk::sequence_node(LINE)); }
-          | tFORWARD tTYPEVOID '<' '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, tFORWARD, cdk::primitive_type::create(0, cdk::TYPE_VOID), $5, new cdk::sequence_node(LINE)); }
           | tFORWARD type '<' types '>' tIDENTIFIER         { $$ = new p6::func_declaration_node(LINE, tFORWARD, $2, $6, $4); }
-          | tFORWARD tTYPEVOID '<' types '>' tIDENTIFIER    { $$ = new p6::func_declaration_node(LINE, tFORWARD, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
           | tEXTERN type '<' '>' tIDENTIFIER                { $$ = new p6::func_declaration_node(LINE, tEXTERN, $2, $5, new cdk::sequence_node(LINE)); }
-          | tEXTERN tTYPEVOID '<' '>' tIDENTIFIER           { $$ = new p6::func_declaration_node(LINE, tEXTERN, cdk::primitive_type::create(0, cdk::TYPE_VOID), $5, new cdk::sequence_node(LINE)); }
           | tEXTERN type '<' types '>' tIDENTIFIER          { $$ = new p6::func_declaration_node(LINE, tEXTERN, $2, $6, $4); }
-          | tEXTERN tTYPEVOID '<' types '>' tIDENTIFIER     { $$ = new p6::func_declaration_node(LINE, tEXTERN, cdk::primitive_type::create(0, cdk::TYPE_VOID), $6, $4); }
           ;
 
 func_call : tIDENTIFIER '('  ')'              { $$ = new p6::func_call_node(LINE, $1,  new cdk::sequence_node(LINE));}
           | tIDENTIFIER '(' exprs ')'         { $$ = new p6::func_call_node(LINE, $1, $3);}
           ;
 
-var_decl_local : type tIDENTIFIER                     { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, nullptr); }
-               | type tIDENTIFIER '=' expr            { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, $4); }
-               | tAUTO tIDENTIFIER '=' expr           { $$ = new p6::var_declaration_node(LINE, tPRIVATE, true, nullptr, $2, $4); }
-               | tIDENTIFIER '=' expr                 { $$ = new p6::var_declaration_node(LINE, tPUBLIC, true, nullptr, $1, $3); }
-               | tPUBLIC tIDENTIFIER '=' expr         { $$ = new p6::var_declaration_node(LINE, tPUBLIC, true, nullptr, $2, $4); }
-               | tPUBLIC tAUTO tIDENTIFIER '=' expr   { $$ = new p6::var_declaration_node(LINE, tPUBLIC, false, nullptr, $3, $5); }
+var_decls_local : var_decl_local                 { $$ = new cdk::sequence_node(LINE, $1); }
+               | var_decls_local var_decl_local  { $$ = new cdk::sequence_node(LINE, $2, $1); }
+               ;
+
+var_decl_local : type tIDENTIFIER ';'                    { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, nullptr); }
+               | type tIDENTIFIER '=' expr ';'           { $$ = new p6::var_declaration_node(LINE, tPRIVATE, false, $1, $2, $4); }
+               | tAUTO tIDENTIFIER '=' expr ';'          { $$ = new p6::var_declaration_node(LINE, tPRIVATE, true, nullptr, $2, $4); }
                ;
 
 
@@ -123,9 +120,9 @@ var_decl_global : type tIDENTIFIER                     { $$ = new p6::var_declar
                 ;
 
 
-block : '{' '}'                { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), new cdk::sequence_node(LINE)); }
-      | '{' stmts '}'          { $$ = new p6::block_node(LINE, new cdk::sequence_node(LINE), $2); }
+block : '{' block_contents '}'   { $$ = $2; }
       ;
+
 
 
 stmts : stmt              { $$ = new cdk::sequence_node(LINE, $1); }
@@ -156,7 +153,8 @@ type : tTYPEINT               { $$ = cdk::primitive_type::create(4, cdk::TYPE_IN
 
 
 
-stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1); }
+stmt : block   { $$ = $1; }
+     | expr ';'                         { $$ = new p6::evaluation_node(LINE, $1); }
      | exprs tPRINT                     { $$ = new p6::print_node(LINE, $1, false); }
      | exprs tPRINTNL                   { $$ = new p6::print_node(LINE, $1, true); }
      | tNEXT ';'                        { $$ = new p6::next_node(LINE); }
@@ -168,12 +166,10 @@ stmt : expr ';'                         { $$ = new p6::evaluation_node(LINE, $1)
      | tWHILE '(' expr ')' stmt         { $$ = new p6::while_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt %prec tIFX { $$ = new p6::if_node(LINE, $3, $5); }
      | tIF '(' expr ')' stmt elif_chain { $$ = new p6::if_else_node(LINE, $3, $5, $6); }
-     | '{' list '}'                     { $$ = $2; }
-     | var_decl_local ';'               { $$ = $1; }
      ;
 
 elif_chain : tELSE stmt                           { $$ = $2; }
-           | tELIF '(' expr ')' stmt              { $$ = new p6::if_node(LINE, $3, $5);  }
+           | tELIF '(' expr ')' stmt %prec tIFX          { $$ = new p6::if_node(LINE, $3, $5);  }
            | tELIF '(' expr ')' stmt elif_chain   { $$ = new p6::if_else_node(LINE, $3, $5, $6); }
            ;
 

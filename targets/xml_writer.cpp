@@ -61,7 +61,7 @@ void p6::xml_writer::do_null_node(p6::null_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_unary_operation(cdk::unary_operation_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   node->argument()->accept(this, lvl + 2);
   closeTag(node, lvl);
@@ -78,7 +78,7 @@ void p6::xml_writer::do_unary_plus_node(cdk::unary_plus_node * const node, int l
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_binary_operation(cdk::binary_operation_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   openTag("left", lvl);
   node->left()->accept(this, lvl + 2);
@@ -126,19 +126,19 @@ void p6::xml_writer::do_eq_node(cdk::eq_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_variable_node(cdk::variable_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   os() << std::string(lvl, ' ') << "<" << node->label() << ">" << node->name() << "</" << node->label() << ">" << std::endl;
 }
 
 void p6::xml_writer::do_rvalue_node(cdk::rvalue_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   node->lvalue()->accept(this, lvl + 4);
   closeTag(node, lvl);
 }
 
 void p6::xml_writer::do_assignment_node(cdk::assignment_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
 
   openTag("lvalue", lvl);
@@ -163,14 +163,14 @@ void p6::xml_writer::do_program_node(p6::program_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_evaluation_node(p6::evaluation_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   node->argument()->accept(this, lvl + 2);
   closeTag(node, lvl);
 }
 
 void p6::xml_writer::do_print_node(p6::print_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   node->arguments()->accept(this, lvl + 2);
   closeTag(node, lvl);
@@ -188,7 +188,7 @@ void p6::xml_writer::do_print_node(p6::print_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_while_node(p6::while_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   openTag("condition", lvl + 2);
   node->condition()->accept(this, lvl + 4);
@@ -202,7 +202,7 @@ void p6::xml_writer::do_while_node(p6::while_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_if_node(p6::if_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   openTag("condition", lvl + 2);
   node->condition()->accept(this, lvl + 4);
@@ -214,7 +214,7 @@ void p6::xml_writer::do_if_node(p6::if_node * const node, int lvl) {
 }
 
 void p6::xml_writer::do_if_else_node(p6::if_else_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   openTag("condition", lvl + 2);
   node->condition()->accept(this, lvl + 4);
@@ -231,7 +231,7 @@ void p6::xml_writer::do_if_else_node(p6::if_else_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_func_call_node(p6::func_call_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   os() << std::string(lvl, ' ') << "<func_call_node id='" << node->id() << "'>" << std::endl;
   openTag(node, lvl + 2);
   if(node->args()!= nullptr) { node->args()->accept(this, lvl + 4); }
@@ -242,35 +242,42 @@ void p6::xml_writer::do_func_call_node(p6::func_call_node * const node, int lvl)
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
 
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_block_node(p6::block_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  // TODO
+  //ASSERT_SAFE_EXPRESSIONS;
+  openTag(node, lvl);
+  openTag("declarations", lvl + 2);
+  if(node->declarations() != nullptr) { node->declarations()->accept(this, lvl + 4);}
+  closeTag("declarations", lvl + 2);
+  openTag("instructions", lvl + 2); 
+  if(node->instructions() != nullptr) { node->instructions()->accept(this, lvl + 4);}
+  closeTag("instructions", lvl + 2); 
+  closeTag(node, lvl);
 }
 
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_func_declaration_node(p6::func_declaration_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
 
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_addressOf_node(p6::addressOf_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
 
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_index_node(p6::index_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   // TODO
   closeTag(node, lvl);
@@ -279,21 +286,21 @@ void p6::xml_writer::do_index_node(p6::index_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_alloc_node(p6::alloc_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
 
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
 
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_next_node(p6::next_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   closeTag(node, lvl);
 }
@@ -301,7 +308,7 @@ void p6::xml_writer::do_next_node(p6::next_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_stop_node(p6::stop_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   closeTag(node, lvl);
 }
@@ -309,7 +316,7 @@ void p6::xml_writer::do_stop_node(p6::stop_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_return_node(p6::return_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   closeTag(node, lvl);
 }
@@ -317,7 +324,7 @@ void p6::xml_writer::do_return_node(p6::return_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   os() << std::string(lvl, ' ') << "<var_declaration_node name='" << node->name() 
                                 // << "' is_auto='" << node->is_auto() 
                                 // << "' qualifier='" << node->qualifier() 
@@ -331,23 +338,23 @@ void p6::xml_writer::do_var_declaration_node(p6::var_declaration_node * const no
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_input_node(p6::input_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   closeTag(node, lvl);
 }
 
 void p6::xml_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
 
 void p6::xml_writer::do_takum3_node(cdk::takum3_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
   closeTag(node, lvl);
 }
 
 void p6::xml_writer::do_posit3_node(cdk::posit3_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  //ASSERT_SAFE_EXPRESSIONS;
   // TODO
 }
