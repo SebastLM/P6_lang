@@ -327,12 +327,6 @@ void p6::postfix_writer::do_block_node(p6::block_node * const node, int lvl) {
 
 //---------------------------------------------------------------------------
 
-void p6::postfix_writer::do_func_declaration_node(p6::func_declaration_node * const node, int lvl) {
-  // TODO
-}
-
-//---------------------------------------------------------------------------
-
 void p6::postfix_writer::do_addressOf_node(p6::addressOf_node * const node, int lvl) {
   // TODO
 }

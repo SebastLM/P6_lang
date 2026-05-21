@@ -13,9 +13,9 @@
 %}
 %x X_STRING X_COMMENT X_STRING_BACKSLASH X_INVALID_STRING
 
-DIGIT				[0-9]
+DIGIT       [0-9]
 EXPONENT    [eE][-+]?{DIGIT}+
-REAL				{DIGIT}+{EXPONENT}|({DIGIT}+"."{DIGIT}*|{DIGIT}*"."{DIGIT}+){EXPONENT}?
+REAL        {DIGIT}+{EXPONENT}|({DIGIT}+"."{DIGIT}*|{DIGIT}*"."{DIGIT}+){EXPONENT}?
 INT         [1-9]{DIGIT}*|0
 BASE9       0[0-8]*
 BALBASE3    0t[-+0]+
@@ -95,8 +95,9 @@ BALBASE3    0t[-+0]+
 {REAL}                    { yylval.s = new std::string(yytext);     return tREAL;}
 {BASE9}                   { yylval.i = strtol(yytext, nullptr, 9);  return tINTEGER;}
 {BALBASE3}                {
-                            yylval.i = 0;
-                            for (const char* p = yytext + 2; *p; ++p) {
+                            yylval.ll = 0;
+                            const char* p = yytext + 2;
+                            do {
                                 int digit;
                                 switch (*p) {
                                     case '+': digit = 1; break;
@@ -104,10 +105,11 @@ BALBASE3    0t[-+0]+
                                     case '-': digit = -1; break;
                                     default: throw std::string("invalid ternary digit");
                                 }
-                                yylval.i = yylval.i * 3 + digit;
-                            }
+                                yylval.ll = yylval.ll * 3 + digit;
+                                ++p;
+                            } while (*p);
                             return tINTEGER;
-}
+                          }
 
 [-()<>=+*/%~;{},.\[\]?]       return *yytext;
 
