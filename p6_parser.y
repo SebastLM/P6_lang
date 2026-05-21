@@ -67,6 +67,7 @@
 
 file: global_decls program { compiler->ast(new cdk::sequence_node(LINE, $2, $1)); }
     |              program { compiler->ast(new cdk::sequence_node(LINE, $1)); }
+    | global_decls         { compiler->ast(new cdk::sequence_node(LINE, $1)); }
     ;
 
 global_decls :              global_decl  { $$ = new cdk::sequence_node(LINE, $1);     }
@@ -108,6 +109,7 @@ func_type : type        '<' types '>' { $$ = cdk::functional_type::create(std::v
           | type_void   '<' types '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{$1}, *$3); }
           | type        '<'       '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{$1}, std::vector<std::shared_ptr<cdk::basic_type>>{  }); }
           | type_void   '<'       '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{$1}, std::vector<std::shared_ptr<cdk::basic_type>>{  }); }
+          ;
 
 func_def : tPUBLIC tIDENTIFIER '('        ')' tARROW type      block  { $$ = new p6::func_definition_node(LINE, true, $6, $2, new cdk::sequence_node(LINE), $7);  delete $2; }
          | tPUBLIC tIDENTIFIER '(' params ')' tARROW type      block  { $$ = new p6::func_definition_node(LINE, true, $7, $2, $4, $8);                            delete $2;  }
@@ -127,6 +129,7 @@ func_call : tIDENTIFIER '('             ')'  { $$ = new p6::func_call_node(LINE,
 params :            param  { $$ = new cdk::sequence_node(LINE, $1);     }
        | params ',' param  { $$ = new cdk::sequence_node(LINE, $3, $1); }
        ;
+
 param : type tIDENTIFIER   { $$ = new p6::var_declaration_node(LINE, false, false, $1, $2, nullptr); delete $2;}
       ;
 
