@@ -113,10 +113,10 @@ types : type            { $$ = new std::vector<std::shared_ptr<cdk::basic_type>>
       | types ',' type  { $1->push_back($3); $$ = $1;}
       ;
 
-func_type : type        '<' types '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{$1}, *$3); }
-          | type_void   '<' types '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{$1}, *$3); }
-          | type        '<'       '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{$1}, std::vector<std::shared_ptr<cdk::basic_type>>{  }); }
-          | type_void   '<'       '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{$1}, std::vector<std::shared_ptr<cdk::basic_type>>{  }); }
+func_type : type        '<' types '>' { $$ = cdk::functional_type::create(*$3, std::vector<std::shared_ptr<cdk::basic_type>>{$1}); }
+          | type_void   '<' types '>' { $$ = cdk::functional_type::create(*$3, std::vector<std::shared_ptr<cdk::basic_type>>{$1}); }
+          | type        '<'       '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{  }, std::vector<std::shared_ptr<cdk::basic_type>>{$1}); }
+          | type_void   '<'       '>' { $$ = cdk::functional_type::create(std::vector<std::shared_ptr<cdk::basic_type>>{  }, std::vector<std::shared_ptr<cdk::basic_type>>{$1}); }
           ;
 
 func_def : tPUBLIC tIDENTIFIER '('        ')' tARROW type      block  { $$ = new p6::func_definition_node(LINE, true, $6, $2, new cdk::sequence_node(LINE), $7);  delete $2; }

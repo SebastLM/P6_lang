@@ -2,8 +2,39 @@
 #include "targets/xml_writer.h"
 #include "targets/type_checker.h"
 #include ".auto/all_nodes.h"  // automatically generated
+#include <cdk/types/types.h>
+#include <cdk/types/structured_type.h>
+#include <cdk/types/functional_type.h>
 
+inline std::string structured_type_to_string(const std::shared_ptr<cdk::structured_type> &t)
+{
+  if (!t) return " ";
 
+  const auto &components = t->components();
+
+  std::string result;
+
+  for (size_t i = 0; i < components.size(); ++i) {
+    result += components[i] ? components[i]->to_string() : "null";
+    if (i + 1 < components.size())
+      result += ",";
+  }
+
+  return result;
+}
+
+std::string functional_type_to_string(const std::shared_ptr<cdk::basic_type> &t)
+{
+  auto ft = std::dynamic_pointer_cast<cdk::functional_type>(t);
+  if (!ft) return t ? t->to_string() : "null";
+
+  std::string out = structured_type_to_string(ft->output());
+
+  auto st = std::dynamic_pointer_cast<cdk::structured_type>(ft->input());
+  std::string in = st ? structured_type_to_string(st) : ft->input()->to_string();
+
+  return out + " (" + in + ")";
+}
 
 static std::string qualifier_to_string(int q) {
   switch (q) {
@@ -101,12 +132,12 @@ void p6::xml_writer::do_unary_plus_node(cdk::unary_plus_node * const node, int l
 void p6::xml_writer::do_binary_operation(cdk::binary_operation_node * const node, int lvl) {
   //ASSERT_SAFE_EXPRESSIONS;
   openTag(node, lvl);
-  openTag("left", lvl);
-  node->left()->accept(this, lvl + 2);
-  closeTag("left", lvl);
-  openTag("right", lvl);
-  node->right()->accept(this, lvl + 2);
-  closeTag("right", lvl);
+  openTag("left", lvl + 2);
+  node->left()->accept(this, lvl + 4);
+  closeTag("left", lvl + 2);
+  openTag("right", lvl + 2);
+  node->right()->accept(this, lvl + 4);
+  closeTag("right", lvl + 2);
   closeTag(node, lvl);
 }
 
@@ -358,14 +389,29 @@ void p6::xml_writer::do_return_node(p6::return_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
-  os() << std::string(lvl, ' ') << "<var_decl name='" << node->name()
-                                << "' qualifier='" << qualifier_to_string(node->qualifier())
-                                << "' is_auto='" << node->is_auto()
-                                << "'>" << std::endl;
+  std::string type_name;
+
+  if (node->is_auto()) {
+    type_name = "auto";
+  } else {
+    if (std::dynamic_pointer_cast<cdk::functional_type>(node->type())) {
+      type_name = functional_type_to_string(node->type());
+    } else {
+      type_name = node->type()->to_string();
+    }
+  }
+
+  os() << std::string(lvl, ' ') 
+                      << "<decl name='" << node->name()
+                      << "' qualifier='" << qualifier_to_string(node->qualifier())
+                      << "' type='" << type_name
+                      << "' is_auto='" << node->is_auto()
+                      << "'>" << std::endl;
+
   openTag("value", lvl + 2);
   if (node->value() != nullptr) { node->value()->accept(this, lvl + 4); }
   closeTag("value", lvl + 2);
-  os() << std::string(lvl, ' ') << "</var_decl>" << std::endl;
+  os() << std::string(lvl, ' ') << "</decl>" << std::endl;
 }
 
 //---------------------------------------------------------------------------
