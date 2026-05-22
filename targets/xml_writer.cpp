@@ -56,9 +56,9 @@ void p6::xml_writer::do_or_node(cdk::or_node * const node, int lvl) {
 void p6::xml_writer::do_sequence_node(cdk::sequence_node * const node, int lvl) {
   os() << std::string(lvl, ' ') << "<sequence_node size='" << node->size() << "'>" << std::endl;
   for (size_t i = 0; i < node->size(); ++i) {
-    openTag("arg", lvl);
-    node->node(i)->accept(this, lvl + 2);
-    closeTag("arg", lvl);
+    openTag("arg", lvl+2);
+    node->node(i)->accept(this, lvl + 4);
+    closeTag("arg", lvl+2);
   }
   closeTag(node, lvl);
 }
