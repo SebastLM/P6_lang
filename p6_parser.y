@@ -57,7 +57,7 @@
 %type <expression> expression func_call integer real
 %type <lvalue> lval
 %type <s> string
-%type <type> type type_void func_type
+%type <type> type type_void func_type regular_type void_pointer
 %type <types> types
 
 %{
@@ -94,12 +94,20 @@ decl_global :              type   tIDENTIFIER                ';' { $$ = new p6::
 
 
 
-type : tTYPEINT               { $$ = cdk::primitive_type::create(4, cdk::TYPE_INT);    }
-     | tTYPEREAL              { $$ = cdk::primitive_type::create(8, cdk::TYPE_DOUBLE); }
-     | tTYPESTRING            { $$ = cdk::primitive_type::create(4, cdk::TYPE_STRING); }
-     | '[' type ']'           { $$ = cdk::reference_type::create(4, $2);               }
-     | func_type              { $$ = $1; }
+type : regular_type { $$ = $1; }
+     | void_pointer { $$ = $1; }
      ;
+
+regular_type : tTYPEINT                 { $$ = cdk::primitive_type::create(4, cdk::TYPE_INT);    }
+             | tTYPEREAL                { $$ = cdk::primitive_type::create(8, cdk::TYPE_DOUBLE); }
+             | tTYPESTRING              { $$ = cdk::primitive_type::create(4, cdk::TYPE_STRING); }
+             | func_type                { $$ = $1; }
+             | '[' regular_type ']'     { $$ = cdk::reference_type::create(4, $2);               }
+             ;
+
+void_pointer : '[' type_void ']'        { $$ = cdk::reference_type::create(4, $2); }
+             | '[' void_pointer ']'     { $$ = $2;                                 }
+             ;
 
 types : type            { $$ = new std::vector<std::shared_ptr<cdk::basic_type>>(); $$->push_back($1);}
       | types ',' type  { $1->push_back($3); $$ = $1;}
