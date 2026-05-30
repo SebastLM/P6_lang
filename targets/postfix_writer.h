@@ -14,11 +14,15 @@ namespace p6 {
     cdk::symbol_table<p6::symbol> &_symtab;
     cdk::basic_postfix_emitter &_pf;
     int _lbl;
+    
+    std::shared_ptr<p6::symbol> _function;
+    std::string _retLabel;
+
 
   public:
     postfix_writer(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<p6::symbol> &symtab,
                    cdk::basic_postfix_emitter &pf) :
-        basic_ast_visitor(compiler), _symtab(symtab), _pf(pf), _lbl(0) {
+        basic_ast_visitor(compiler), _symtab(symtab), _pf(pf), _lbl(0), _function(nullptr), _retLabel("") {
     }
 
   public:

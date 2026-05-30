@@ -294,7 +294,6 @@ void p6::type_checker::do_stop_node(p6::stop_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::type_checker::do_return_node(p6::return_node * const node, int lvl) {
-  // TODO
 }
 
 //---------------------------------------------------------------------------

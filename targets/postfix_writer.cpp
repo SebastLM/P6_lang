@@ -319,6 +319,9 @@ void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int 
 
 void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
   // TODO
+  // ASSERT_SAFE_EXPRESSIONS;
+  //_function =  _symtab.find(node->name());
+  // _reLabel = mklbl(++_lbl);
 }
 
 //---------------------------------------------------------------------------
@@ -362,7 +365,7 @@ void p6::postfix_writer::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::postfix_writer::do_next_node(p6::next_node * const node, int lvl) {
-  // TODO
+  // TODO 
 }
 
 //---------------------------------------------------------------------------
@@ -374,7 +377,30 @@ void p6::postfix_writer::do_stop_node(p6::stop_node * const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
-  // TODO
+  if (node->argument() != nullptr) {
+    node->argument()->accept(this, lvl + 2);
+    if (_function != nullptr) {
+      auto type = _function->type();
+      if (type->name() == cdk::TYPE_INT) {
+        _pf.B2I();
+        _pf.STFVAL32I();
+    
+      } else if (type->name() == cdk::TYPE_DOUBLE) {
+        _pf.T2D();
+        _pf.STFVAL64F();
+      } else if (type->name() == cdk::TYPE_STRING || type->name() == cdk::TYPE_POINTER) {
+        _pf.B2I();
+        _pf.STFVAL32I();
+      }
+    } else {
+      _pf.B2I();
+      _pf.STFVAL32I();
+      //return;
+    }
+  }
+  _pf.LEAVE();
+  _pf.RET();
+  //_pf.JMP(_retLabel)
 }
 
 //---------------------------------------------------------------------------
@@ -391,7 +417,7 @@ void p6::postfix_writer::do_input_node(p6::input_node * const node, int lvl) {
 
 
 void p6::postfix_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
+  // ASSERT_SAFE_EXPRESSIONS;
   _pf.BALANCED3(node->value());
 }
 
