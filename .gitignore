@@ -8,4 +8,5 @@ p6
 *.tab.h
 p6_scanner.cpp
 *simple
+*.p6
 prog
