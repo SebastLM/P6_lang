@@ -296,7 +296,7 @@ void p6::xml_writer::do_func_definition_node(p6::func_definition_node * const no
                                 << "' is_public='" << node->is_public()
                                 << "'>" << std::endl;
   openTag("params", lvl + 2);
-  if (node->params() != nullptr) { node->params()->accept(this, lvl + 4); }
+  node->params()->accept(this, lvl + 4);
   closeTag("params", lvl + 2);
   openTag("block", lvl + 2);
   if (node->block() != nullptr) { node->block()->accept(this, lvl + 4); }
