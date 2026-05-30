@@ -288,7 +288,7 @@ void p6::xml_writer::do_func_call_node(p6::func_call_node * const node, int lvl)
   //ASSERT_SAFE_EXPRESSIONS;
   os() << std::string(lvl, ' ') << "<func_call_node name='" << node->id() << "'>" << std::endl;
   openTag("args", lvl + 2);
-  if (node->args() != nullptr) { node->args()->accept(this, lvl + 4); }
+  node->args()->accept(this, lvl + 4);
   closeTag("args", lvl + 2);
   os() << std::string(lvl, ' ') << "</func_call_node>" << std::endl;
 }
@@ -298,6 +298,7 @@ void p6::xml_writer::do_func_call_node(p6::func_call_node * const node, int lvl)
 void p6::xml_writer::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
   //ASSERT_SAFE_EXPRESSIONS;
   os() << std::string(lvl, ' ') << "<func_definition_node name='" << node->name()
+                                << "' type='" << functional_type_to_string(node->type())
                                 << "' is_public='" << node->is_public()
                                 << "'>" << std::endl;
   openTag("params", lvl + 2);
@@ -306,8 +307,7 @@ void p6::xml_writer::do_func_definition_node(p6::func_definition_node * const no
   openTag("block", lvl + 2);
   if (node->block() != nullptr) { node->block()->accept(this, lvl + 4); }
   closeTag("block", lvl + 2);
-  os() << std::string(lvl, ' ') << "</func_definition_node>" << std::endl;
-  
+  closeTag(node, lvl);
 }
 
 //---------------------------------------------------------------------------
