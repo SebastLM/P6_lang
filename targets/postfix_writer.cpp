@@ -212,7 +212,8 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
 
   // these are just a few library function imports
   _pf.EXTERN("readi");
-  _pf.EXTERN("printi");
+  _pf.EXTERN("balanced3_print");
+  _pf.EXTERN("takum3_print");
   _pf.EXTERN("prints");
   _pf.EXTERN("println");
 }
@@ -234,19 +235,20 @@ void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, in
 
 void p6::postfix_writer::do_print_node(p6::print_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  for (size_t ix = 0; ix < node->arguments()->size(); ix++) {
+  for (size_t ix = 0; ix < node->arguments()->size(); ++ix) {
     auto child = dynamic_cast<cdk::expression_node*>(node->arguments()->node(ix));
 
     child->accept(this, lvl); // expression to print
-    if (child->is_typed(cdk::TYPE_INT)) {
-      _pf.CALL("printi");
-      _pf.TRASH(4); // trash int
+
+    if (dynamic_cast<cdk::balanced3_node*>(child)) {
+      _pf.CALL("balanced3_print");
+      _pf.TRASH(4);
     } else if (child->is_typed(cdk::TYPE_STRING)) {
       _pf.CALL("prints");
-      _pf.TRASH(4); // trash char pointer
-    } else if (child->is_typed(cdk::TYPE_DOUBLE)) {
-      _pf.CALL("printd");
-      _pf.TRASH(8); // trash char pointer
+      _pf.TRASH(4);
+    } else if (dynamic_cast<cdk::takum3_node*>(child)) {
+      _pf.CALL("takum3_print");
+      _pf.TRASH(8);
     } else {
       std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
       exit(1);
@@ -390,12 +392,12 @@ void p6::postfix_writer::do_input_node(p6::input_node * const node, int lvl) {
 
 void p6::postfix_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  // TODO
+  _pf.BALANCED3(node->value());
 }
 
 void p6::postfix_writer::do_takum3_node(cdk::takum3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  // TODO
+  _pf.TAKUM3(node->value());
 }
 
 void p6::postfix_writer::do_posit3_node(cdk::posit3_node * const node, int lvl) {
