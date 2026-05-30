@@ -223,7 +223,9 @@ void p6::xml_writer::do_evaluation_node(p6::evaluation_node * const node, int lv
 
 void p6::xml_writer::do_print_node(p6::print_node * const node, int lvl) {
   //ASSERT_SAFE_EXPRESSIONS;
-  openTag(node, lvl);
+  os() << std::string(lvl, ' ') << "<" << node->label()
+                                << " new_line= '" << (node->newline() ? "true" : "false")
+                                << "'>" << std::endl;
   node->arguments()->accept(this, lvl + 2);
   closeTag(node, lvl);
 }
