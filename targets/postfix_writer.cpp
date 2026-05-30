@@ -322,7 +322,15 @@ void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * cons
 //---------------------------------------------------------------------------
 
 void p6::postfix_writer::do_block_node(p6::block_node * const node, int lvl) {
-  // TODO
+  _symtab.push();  // enter new scope
+
+  if (node->declarations())
+    node->declarations()->accept(this, lvl);
+
+  if (node->instructions())
+    node->instructions()->accept(this, lvl);
+
+  _symtab.pop();   // leave scope
 }
 
 //---------------------------------------------------------------------------
