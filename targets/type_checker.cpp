@@ -69,10 +69,16 @@ void p6::type_checker::do_null_node(p6::null_node *const node, int lvl) {
 
 void p6::type_checker::processUnaryExpression(cdk::unary_operation_node *const node, int lvl) {
   node->argument()->accept(this, lvl + 2);
-  if (!node->argument()->is_typed(cdk::TYPE_INT)) throw std::string("wrong type in argument of unary expression");
 
-  // in Simple, expressions are always int
-  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+
+  } else if(node->argument()->is_typed(cdk::TYPE_TAKUM3)){
+    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));
+
+  } else {
+    throw std::string("wrong type in argument of unary expression");
+  }
 }
 
 void p6::type_checker::do_unary_minus_node(cdk::unary_minus_node *const node, int lvl) {

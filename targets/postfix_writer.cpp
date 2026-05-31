@@ -68,7 +68,15 @@ void p6::postfix_writer::do_null_node(p6::null_node * const node, int lvl) {
 void p6::postfix_writer::do_unary_minus_node(cdk::unary_minus_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->argument()->accept(this, lvl); // determine the value
-  _pf.NEG(); // 2-complement
+
+  if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
+    _pf.BNEG();
+  } else if (node->argument()->is_typed(cdk::TYPE_TAKUM3)) {
+    _pf.TNEG();
+  } else {
+    std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
+    exit(1);
+  }
 }
 
 void p6::postfix_writer::do_unary_plus_node(cdk::unary_plus_node * const node, int lvl) {
