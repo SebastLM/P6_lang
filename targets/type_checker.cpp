@@ -91,52 +91,155 @@ void p6::type_checker::do_unary_plus_node(cdk::unary_plus_node *const node, int 
 
 //---------------------------------------------------------------------------
 
+bool int_op(cdk::binary_operation_node *const node) {
+
+  bool l_type_int = node->left()->is_typed(cdk::TYPE_BALANCED3)
+                 || node->left()->is_typed(cdk::TYPE_INT);
+
+  bool r_type_int = node->right()->is_typed(cdk::TYPE_BALANCED3)
+                 || node->right()->is_typed(cdk::TYPE_INT);
+
+  if (l_type_int || r_type_int) {
+    return true;
+  }
+  return false;
+}
+
+
+bool real_op(cdk::binary_operation_node *const node) {
+
+  bool l_type_real = node->left()->is_typed(cdk::TYPE_TAKUM3)
+                  || node->left()->is_typed(cdk::TYPE_DOUBLE);
+
+  bool r_type_real = node->right()->is_typed(cdk::TYPE_TAKUM3)
+                  || node->right()->is_typed(cdk::TYPE_DOUBLE);
+
+  bool pointer = node->left()->is_typed(cdk::TYPE_POINTER)
+              || node->right()->is_typed(cdk::TYPE_POINTER);
+
+  if (!pointer && (l_type_real || r_type_real)) {
+    return true;
+  }
+  return false;
+}
+
+
+bool pointer_op(cdk::binary_operation_node *const node) {
+  bool l_type_int = node->left()->is_typed(cdk::TYPE_BALANCED3)
+                 || node->left()->is_typed(cdk::TYPE_INT);
+
+  bool l_type_pointer = node->left()->is_typed(cdk::TYPE_POINTER);
+    
+  bool r_type_int = node->right()->is_typed(cdk::TYPE_BALANCED3)
+                 || node->right()->is_typed(cdk::TYPE_INT);
+
+  bool r_type_pointer = node->right()->is_typed(cdk::TYPE_POINTER);
+
+  if ((l_type_int && r_type_pointer) || (l_type_pointer && r_type_int)) {
+    return true;
+  }
+  return false;
+}
+
+
 void p6::type_checker::processBinaryExpression(cdk::binary_operation_node *const node, int lvl) {
   ASSERT_UNSPEC;
   node->left()->accept(this, lvl + 2);
-  if (!node->left()->is_typed(cdk::TYPE_INT))
-    throw std::string("wrong type in left argument of binary expression");
-
   node->right()->accept(this, lvl + 2);
-  if (!node->right()->is_typed(cdk::TYPE_INT))
-    throw std::string("wrong type in right argument of binary expression");
 
-  // in Simple, expressions are always int
-  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  if (!(node->left()->is_typed(cdk::TYPE_BALANCED3) || node->left()->is_typed(cdk::TYPE_INT))
+      && !(node->left()->is_typed(cdk::TYPE_TAKUM3) || node->left()->is_typed(cdk::TYPE_DOUBLE))
+      && !node->left()->is_typed(cdk::TYPE_POINTER))  {
+        throw std::string("wrong type in left argument of binary expression");
+  }
+  if (!(node->right()->is_typed(cdk::TYPE_BALANCED3) || node->right()->is_typed(cdk::TYPE_INT))
+      && !(node->right()->is_typed(cdk::TYPE_TAKUM3) || node->right()->is_typed(cdk::TYPE_DOUBLE))
+      && !node->right()->is_typed(cdk::TYPE_POINTER))  {
+        throw std::string("wrong type in right argument of binary expression");
+  }
+}
+
+void p6::type_checker::processBinaryAddExpression(cdk::binary_operation_node *const node, int lvl) {
+  ASSERT_UNSPEC;
+  processBinaryExpression(node, lvl);
+
+  if (real_op(node)) {
+    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));  
+  } else if (int_op(node)) {
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
+  } else if (pointer_op(node)) {
+    node->type(cdk::primitive_type::create(4, cdk::TYPE_POINTER));
+  }
+}
+
+void p6::type_checker::processBinaryMulExpression(cdk::binary_operation_node *const node, int lvl) {
+  ASSERT_UNSPEC;
+  processBinaryExpression(node, lvl);
+
+  if (real_op(node)) {
+    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));  
+  } else if (int_op(node)) {
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
+  }
+}
+
+
+void p6::type_checker::processBinaryCompareExpression(cdk::binary_operation_node *const node, int lvl) {
+  ASSERT_UNSPEC;
+  processBinaryExpression(node, lvl);
+  
+  if (real_op(node)) {
+    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));  
+  } else if (int_op(node)) {
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
+  }
+}
+
+void p6::type_checker::processBinaryEqualityExpression(cdk::binary_operation_node *const node, int lvl) {
+  ASSERT_UNSPEC;
+  processBinaryExpression(node, lvl);
+  
+  if (real_op(node)) {
+    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));  
+  } else if (int_op(node)) {
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
+  } else if (pointer_op(node)) {
+    node->type(cdk::primitive_type::create(4, cdk::TYPE_POINTER));  
+  }
 }
 
 void p6::type_checker::do_add_node(cdk::add_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryAddExpression(node, lvl);
 }
 void p6::type_checker::do_sub_node(cdk::sub_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryAddExpression(node, lvl);
 }
 void p6::type_checker::do_mul_node(cdk::mul_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryMulExpression(node, lvl);
 }
 void p6::type_checker::do_div_node(cdk::div_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryMulExpression(node, lvl);
 }
 void p6::type_checker::do_mod_node(cdk::mod_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryMulExpression(node, lvl);
 }
 void p6::type_checker::do_lt_node(cdk::lt_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryCompareExpression(node, lvl);
 }
 void p6::type_checker::do_le_node(cdk::le_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryCompareExpression(node, lvl);
 }
 void p6::type_checker::do_ge_node(cdk::ge_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryCompareExpression(node, lvl);
 }
 void p6::type_checker::do_gt_node(cdk::gt_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryCompareExpression(node, lvl);
 }
 void p6::type_checker::do_ne_node(cdk::ne_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryEqualityExpression(node, lvl);
 }
 void p6::type_checker::do_eq_node(cdk::eq_node *const node, int lvl) {
-  processBinaryExpression(node, lvl);
+  processBinaryEqualityExpression(node, lvl);
 }
 
 //---------------------------------------------------------------------------
