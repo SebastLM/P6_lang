@@ -240,15 +240,15 @@ void p6::postfix_writer::do_print_node(p6::print_node * const node, int lvl) {
 
     child->accept(this, lvl); // expression to print
 
-    if (dynamic_cast<cdk::balanced3_node*>(child)) {
+    if (child->is_typed(cdk::TYPE_BALANCED3)) {
       _pf.CALL("balanced3_print");
-      _pf.TRASH(4);
+      _pf.TRASH(8);
     } else if (child->is_typed(cdk::TYPE_STRING)) {
       _pf.CALL("prints");
       _pf.TRASH(4);
-    } else if (dynamic_cast<cdk::takum3_node*>(child)) {
+    } else if (child->is_typed(cdk::TYPE_TAKUM3)) {
       _pf.CALL("takum3_print");
-      _pf.TRASH(8);
+      _pf.TRASH(16);
     } else {
       std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
       exit(1);

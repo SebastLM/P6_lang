@@ -191,10 +191,8 @@ void p6::type_checker::do_evaluation_node(p6::evaluation_node *const node, int l
 }
 
 void p6::type_checker::do_print_node(p6::print_node *const node, int lvl) {
-  for (size_t i = 0; i < node->arguments()->size(); i++) {
-    auto arg =
-      dynamic_cast<cdk::expression_node*>(node->arguments()->node(i));
-
+  for (size_t i = 0; i < node->arguments()->size(); ++i) {
+    auto arg = dynamic_cast<cdk::expression_node*>(node->arguments()->node(i));
     arg->accept(this, lvl);
   }
 }
@@ -310,7 +308,7 @@ void p6::type_checker::do_input_node(p6::input_node *const node, int lvl) {
 
 void p6::type_checker::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   ASSERT_UNSPEC;
-  node->type(cdk::primitive_type::create(16, cdk::TYPE_BALANCED3));
+  node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
 }
 
 void p6::type_checker::do_takum3_node(cdk::takum3_node * const node, int lvl) {
