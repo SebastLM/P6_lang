@@ -309,12 +309,13 @@ void p6::type_checker::do_input_node(p6::input_node *const node, int lvl) {
 }
 
 void p6::type_checker::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
-  // TODO
+  ASSERT_UNSPEC;
+  node->type(cdk::primitive_type::create(16, cdk::TYPE_BALANCED3));
 }
 
 void p6::type_checker::do_takum3_node(cdk::takum3_node * const node, int lvl) {
-  // TODO
-  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  ASSERT_UNSPEC;
+  node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));
 }
 
 void p6::type_checker::do_posit3_node(cdk::posit3_node * const node, int lvl) {
