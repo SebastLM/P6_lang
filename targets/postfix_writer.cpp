@@ -18,7 +18,8 @@ void p6::postfix_writer::do_double_node(cdk::double_node * const node, int lvl) 
 
 void p6::postfix_writer::do_not_node(cdk::not_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  // TODO
+  node->argument()->accept(this, lvl + 2);
+  _pf.KNOT();
 }
 
 void p6::postfix_writer::do_and_node(cdk::and_node * const node, int lvl) {

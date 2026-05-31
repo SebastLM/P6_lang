@@ -28,11 +28,11 @@ void p6::type_checker::do_double_node(cdk::double_node *const node, int lvl) {
 void p6::type_checker::do_not_node(cdk::not_node *const node, int lvl) {
   ASSERT_UNSPEC;
   node->argument()->accept(this, lvl + 2);
-  if (node->argument()->is_typed(cdk::TYPE_INT)) {
-    node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
   } else if (node->argument()->is_typed(cdk::TYPE_UNSPEC)) {
-    node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
-    node->argument()->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->argument()->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
   } else {
     throw std::string("wrong type in unary logical expression");
   }
