@@ -90,78 +90,103 @@ void p6::postfix_writer::do_unary_plus_node(cdk::unary_plus_node * const node, i
 void p6::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->left()->accept(this, lvl);
+  /*if (node->type()->name() == cdk::TYPE_DOUBLE && node->left()->type()->name() == cdk::TYPE_INT) {
+    _pf.I2D();
+  } else if (node->type()->name() == cdk::TYPE_POINTER && node->left()->type()->name() == cdk::TYPE_INT) {
+    _pf.
+  }*/
   node->right()->accept(this, lvl);
-  _pf.ADD();
+  //if (node->right->)
+  _pf.BADD();
 }
 
 void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.SUB();
+  _pf.BSUB();
 }
 
 void p6::postfix_writer::do_mul_node(cdk::mul_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.MUL();
+  _pf.BMUL();
 }
 
 void p6::postfix_writer::do_div_node(cdk::div_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.DIV();
+  _pf.BDIV();
 }
 
 void p6::postfix_writer::do_mod_node(cdk::mod_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.MOD();
+  _pf.BMOD();
 }
 
 void p6::postfix_writer::do_lt_node(cdk::lt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.LT();
+  node->left()->accept(this, lvl);
+  /*if (if (node->left()->is_typed(cdk::TYPE_TAKUM3)) {
+    _pf.T2B();
+  }*/
+  /*if (node->right()->is_typed(cdk::TYPE_TAKUM3)) {
+    _pf.T2B();
+  }
+  else*/
+  _pf.CALL("balanced3_lt");
+  _pf.TRASH(16);
+  _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_le_node(cdk::le_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.LE();
+  node->left()->accept(this, lvl);
+  _pf.CALL("balanced3_le");
+  _pf.TRASH(16);
+  _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_ge_node(cdk::ge_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.GE();
+  node->left()->accept(this, lvl);
+  _pf.CALL("balanced3_ge");
+  _pf.TRASH(16);
+  _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_gt_node(cdk::gt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.GT();
+  node->left()->accept(this, lvl);
+  _pf.CALL("balanced3_gt");
+  _pf.TRASH(16);
+  _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_ne_node(cdk::ne_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.NE();
+  node->left()->accept(this, lvl);
+  _pf.CALL("balanced3_ne");
+  _pf.TRASH(16);
+  _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_eq_node(cdk::eq_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
-  _pf.EQ();
+  node->left()->accept(this, lvl);
+  _pf.CALL("balanced3_eq");
+  _pf.TRASH(16);
+  _pf.LDFVAL64I();
 }
 
 //---------------------------------------------------------------------------
@@ -221,6 +246,12 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
 
   // these are just a few library function imports
   _pf.EXTERN("readi");
+  _pf.EXTERN("balanced3_lt");
+  _pf.EXTERN("balanced3_le");
+  _pf.EXTERN("balanced3_ge");
+  _pf.EXTERN("balanced3_gt");
+  _pf.EXTERN("balanced3_ne");
+  _pf.EXTERN("balanced3_eq");
   _pf.EXTERN("balanced3_print");
   _pf.EXTERN("takum3_print");
   _pf.EXTERN("prints");
@@ -236,6 +267,10 @@ void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, in
     _pf.TRASH(4); // delete the evaluated value
   } else if (node->argument()->is_typed(cdk::TYPE_STRING)) {
     _pf.TRASH(4); // delete the evaluated value's address
+  } else if (node->argument()->is_typed(cdk::TYPE_TAKUM3)) {
+    _pf.TRASH(16);
+  } else if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
+    _pf.TRASH(8);
   } else {
     std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
     exit(1);
