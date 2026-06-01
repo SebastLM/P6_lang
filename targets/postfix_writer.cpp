@@ -387,7 +387,12 @@ void p6::postfix_writer::do_while_node(p6::while_node * const node, int lvl) {
   int lbl1, lbl2;
   _pf.LABEL(mklbl(lbl1 = ++_lbl));
   node->condition()->accept(this, lvl);
-  _pf.JZ(mklbl(lbl2 = ++_lbl));
+   if (node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
+    _pf.T2B();
+  }
+  _pf.B2I();
+  _pf.INT(0);
+  _pf.JLE(mklbl(lbl2 = ++_lbl));
   node->block()->accept(this, lvl + 2);
   _pf.JMP(mklbl(lbl1));
   _pf.LABEL(mklbl(lbl2));
@@ -399,7 +404,7 @@ void p6::postfix_writer::do_if_node(p6::if_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   int lbl1;
   node->condition()->accept(this, lvl);
-   if (node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
+  if (node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
     _pf.T2B();
   }
   _pf.B2I();
