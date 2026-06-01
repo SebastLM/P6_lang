@@ -24,12 +24,34 @@ void p6::postfix_writer::do_not_node(cdk::not_node * const node, int lvl) {
 
 void p6::postfix_writer::do_and_node(cdk::and_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  // TODO
+  /*int lbl = ++_lbl;
+  node->left()->accept(this, lvl + 2);
+  _pf.B2I();
+  _pf.DUP64();
+  _pf.JZ(mklbl(lbl));
+  node->right()->accept(this, lvl + 2);
+  _pf.KAND();
+  _pf.ALIGN();
+  _pf.LABEL(mklbl(lbl));*/
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+  _pf.KAND();
 }
 
 void p6::postfix_writer::do_or_node(cdk::or_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  // TODO
+  /*int lbl = ++_lbl;
+  node->left()->accept(this, lvl + 2);
+  _pf.B2I();
+  _pf.DUP64();
+  _pf.JNZ(mklbl(lbl));    /// TODO JNZ only pops 32bits
+  node->right()->accept(this, lvl + 2);
+  _pf.KOR();
+  _pf.ALIGN();
+  _pf.LABEL(mklbl(lbl));*/
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+  _pf.KOR();
 }
 
 //---------------------------------------------------------------------------

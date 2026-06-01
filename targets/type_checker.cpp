@@ -5,6 +5,41 @@
 
 #define ASSERT_UNSPEC { if (node->type() != nullptr && !node->is_typed(cdk::TYPE_UNSPEC)) return; }
 
+
+bool int_op(cdk::binary_operation_node *const node) {
+
+  bool l_type_int = node->left()->is_typed(cdk::TYPE_BALANCED3);
+
+  bool r_type_int = node->right()->is_typed(cdk::TYPE_BALANCED3);
+
+  return (l_type_int && r_type_int);
+}
+
+
+bool real_op(cdk::binary_operation_node *const node) {
+  bool l_type_real = node->left()->is_typed(cdk::TYPE_TAKUM3);
+
+  bool r_type_real = node->right()->is_typed(cdk::TYPE_TAKUM3);
+
+  bool pointer = node->left()->is_typed(cdk::TYPE_POINTER);
+
+  return (!pointer && (l_type_real || r_type_real));
+}
+
+
+bool pointer_op(cdk::binary_operation_node *const node) {
+  bool l_type_int = node->left()->is_typed(cdk::TYPE_BALANCED3);
+
+  bool l_type_pointer = node->left()->is_typed(cdk::TYPE_POINTER);
+    
+  bool r_type_int = node->right()->is_typed(cdk::TYPE_BALANCED3);
+
+  bool r_type_pointer = node->right()->is_typed(cdk::TYPE_POINTER);
+
+  return ((l_type_int && r_type_pointer) || (l_type_pointer && r_type_int));
+}
+
+
 //---------------------------------------------------------------------------
 
 void p6::type_checker::do_sequence_node(cdk::sequence_node *const node, int lvl) {
@@ -37,15 +72,25 @@ void p6::type_checker::do_not_node(cdk::not_node *const node, int lvl) {
     throw std::string("wrong type in unary logical expression");
   }
 }
+
 void p6::type_checker::do_and_node(cdk::and_node *const node, int lvl) {
   ASSERT_UNSPEC;
-  // TODO
-  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+  
+  if (int_op(node))
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+  else throw std::string("wrong type in 'and' logical expression");
 }
+
 void p6::type_checker::do_or_node(cdk::or_node *const node, int lvl) {
   ASSERT_UNSPEC;
-  // TODO
-  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  node->left()->accept(this, lvl + 2);
+  node->right()->accept(this, lvl + 2);
+
+  if (int_op(node))
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+  else throw std::string("wrong type in 'and' logical expression");
 }
 
 //---------------------------------------------------------------------------
@@ -90,41 +135,6 @@ void p6::type_checker::do_unary_plus_node(cdk::unary_plus_node *const node, int 
 }
 
 //---------------------------------------------------------------------------
-
-bool int_op(cdk::binary_operation_node *const node) {
-
-  bool l_type_int = node->left()->is_typed(cdk::TYPE_BALANCED3);
-
-  bool r_type_int = node->right()->is_typed(cdk::TYPE_BALANCED3);
-
-  return (l_type_int && r_type_int);
-}
-
-
-bool real_op(cdk::binary_operation_node *const node) {
-  bool l_type_real = node->left()->is_typed(cdk::TYPE_TAKUM3);
-
-  bool r_type_real = node->right()->is_typed(cdk::TYPE_TAKUM3);
-
-  bool pointer = node->left()->is_typed(cdk::TYPE_POINTER);
-
-  return (!pointer && (l_type_real || r_type_real));
-}
-
-
-bool pointer_op(cdk::binary_operation_node *const node) {
-  bool l_type_int = node->left()->is_typed(cdk::TYPE_BALANCED3);
-
-  bool l_type_pointer = node->left()->is_typed(cdk::TYPE_POINTER);
-    
-  bool r_type_int = node->right()->is_typed(cdk::TYPE_BALANCED3);
-
-  bool r_type_pointer = node->right()->is_typed(cdk::TYPE_POINTER);
-
-  return ((l_type_int && r_type_pointer) || (l_type_pointer && r_type_int));
-}
-
-
 
 void p6::type_checker::processBinaryExpression(cdk::binary_operation_node *const node, int lvl) {
   ASSERT_UNSPEC;
