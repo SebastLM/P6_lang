@@ -253,6 +253,7 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   _pf.EXTERN("balanced3_ne");
   _pf.EXTERN("balanced3_eq");
   _pf.EXTERN("balanced3_print");
+  _pf.EXTERN("balanced3_lt");
   _pf.EXTERN("takum3_print");
   _pf.EXTERN("prints");
   _pf.EXTERN("println");
@@ -461,7 +462,7 @@ void p6::postfix_writer::do_input_node(p6::input_node * const node, int lvl) {
 
 
 void p6::postfix_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
-  // ASSERT_SAFE_EXPRESSIONS;
+  ASSERT_SAFE_EXPRESSIONS;
   _pf.BALANCED3(node->value());
 }
 

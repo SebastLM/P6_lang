@@ -25,8 +25,8 @@ namespace p6 {
   protected:
     void processUnaryExpression(cdk::unary_operation_node *const node, int lvl);
     void processBinaryExpression(cdk::binary_operation_node *const node, int lvl);
-    void processBinaryAddExpression(cdk::binary_operation_node *const node, int lvl);
-    void processBinaryMulExpression(cdk::binary_operation_node *const node, int lvl);
+    void processBinaryAdditiveExpression(cdk::binary_operation_node *const node, int lvl, bool subtraction);
+    void processBinaryMulExpression(cdk::binary_operation_node *const node, int lvl, bool mod);
     void processBinaryCompareExpression(cdk::binary_operation_node *const node, int lvl);
     void processBinaryEqualityExpression(cdk::binary_operation_node *const node, int lvl);
     template<typename T>
