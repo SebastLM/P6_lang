@@ -90,36 +90,63 @@ void p6::postfix_writer::do_unary_plus_node(cdk::unary_plus_node * const node, i
 void p6::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->left()->accept(this, lvl);
-  /*if (node->type()->name() == cdk::TYPE_DOUBLE && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.I2D();
-  } else if (node->type()->name() == cdk::TYPE_POINTER && node->left()->type()->name() == cdk::TYPE_INT) {
-    _pf.
-  }*/
+  // TODO
   node->right()->accept(this, lvl);
-  //if (node->right->)
   _pf.BADD();
 }
 
 void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+  // need to handle case for pointer subtraction here
+  // TODO
   node->left()->accept(this, lvl);
   node->right()->accept(this, lvl);
   _pf.BSUB();
 }
 
+
 void p6::postfix_writer::do_mul_node(cdk::mul_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+  bool takum3_left = node->left()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum3_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+
   node->left()->accept(this, lvl);
-  node->right()->accept(this, lvl);
-  _pf.BMUL();
+  if (!takum3_left && takum3_right) {
+    _pf.B2T();
+  } else if (takum3_left && !takum3_right) {
+    node->right()->accept(this, lvl);
+    _pf.B2T();
+    _pf.TMUL();
+  } else if (takum3_left && takum3_right) {
+    node->right()->accept(this, lvl);
+    _pf.TMUL();
+  } else {
+    node->right()->accept(this, lvl);
+    _pf.BMUL();
+  }
 }
 
 void p6::postfix_writer::do_div_node(cdk::div_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+  bool takum3_left = node->left()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum3_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+
   node->left()->accept(this, lvl);
-  node->right()->accept(this, lvl);
-  _pf.BDIV();
+  if (!takum3_left && takum3_right) {
+    _pf.B2T();
+  } else if (takum3_left && !takum3_right) {
+    node->right()->accept(this, lvl);
+    _pf.B2T();
+    _pf.TDIV();
+  } else if (takum3_left && takum3_right) {
+    node->right()->accept(this, lvl);
+    _pf.TDIV();
+  } else {
+    node->right()->accept(this, lvl);
+    _pf.BDIV();
+  }
 }
+
 
 void p6::postfix_writer::do_mod_node(cdk::mod_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
@@ -128,63 +155,75 @@ void p6::postfix_writer::do_mod_node(cdk::mod_node * const node, int lvl) {
   _pf.BMOD();
 }
 
+/*
+true  -> balanced3 Op
+false -> takum3 Op 
+*/
+bool p6::postfix_writer::checkOp(cdk::binary_operation_node *node, int lvl) {
+  bool takum_left  = node->left()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+
+  node->right()->accept(this, lvl);
+  if (!takum_right && takum_left) _pf.B2T();
+  
+  node->left()->accept(this, lvl);
+  if (takum_right && !takum_left) _pf.B2T();
+
+  return !(takum_left || takum_right);
+}
+
+
 void p6::postfix_writer::do_lt_node(cdk::lt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->right()->accept(this, lvl);
-  node->left()->accept(this, lvl);
-  /*if (if (node->left()->is_typed(cdk::TYPE_TAKUM3)) {
-    _pf.T2B();
-  }*/
-  /*if (node->right()->is_typed(cdk::TYPE_TAKUM3)) {
-    _pf.T2B();
-  }
-  else*/
-  _pf.CALL("balanced3_lt");
+  if (checkOp(node, lvl)) _pf.CALL("balanced3_lt");
+  else _pf.CALL("takum3_lt");
+
   _pf.TRASH(16);
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_le_node(cdk::le_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->right()->accept(this, lvl);
-  node->left()->accept(this, lvl);
-  _pf.CALL("balanced3_le");
+  if (checkOp(node, lvl)) _pf.CALL("balanced3_le");
+  else _pf.CALL("takum3_le");
+
   _pf.TRASH(16);
   _pf.LDFVAL64I();
 }
 
+
 void p6::postfix_writer::do_ge_node(cdk::ge_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->right()->accept(this, lvl);
-  node->left()->accept(this, lvl);
-  _pf.CALL("balanced3_ge");
+  if (checkOp(node, lvl)) _pf.CALL("balanced3_ge");
+  else _pf.CALL("takum3_ge");
+
   _pf.TRASH(16);
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_gt_node(cdk::gt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->right()->accept(this, lvl);
-  node->left()->accept(this, lvl);
-  _pf.CALL("balanced3_gt");
+  if (checkOp(node, lvl)) _pf.CALL("balanced3_gt");
+  else _pf.CALL("takum3_gt");
+
   _pf.TRASH(16);
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_ne_node(cdk::ne_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->right()->accept(this, lvl);
-  node->left()->accept(this, lvl);
-  _pf.CALL("balanced3_ne");
+  if (checkOp(node, lvl)) _pf.CALL("balanced3_ne");
+  else _pf.CALL("takum3_ne");
+
   _pf.TRASH(16);
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_eq_node(cdk::eq_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->right()->accept(this, lvl);
-  node->left()->accept(this, lvl);
-  _pf.CALL("balanced3_eq");
+  if (checkOp(node, lvl)) _pf.CALL("balanced3_eq");
+  else _pf.CALL("takum3_eq");
+
   _pf.TRASH(16);
   _pf.LDFVAL64I();
 }
@@ -253,7 +292,12 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   _pf.EXTERN("balanced3_ne");
   _pf.EXTERN("balanced3_eq");
   _pf.EXTERN("balanced3_print");
-  _pf.EXTERN("balanced3_lt");
+  _pf.EXTERN("takum3_lt");
+  _pf.EXTERN("takum3_le");
+  _pf.EXTERN("takum3_ge");
+  _pf.EXTERN("takum3_gt");
+  _pf.EXTERN("takum3_ne");
+  _pf.EXTERN("takum3_eq");
   _pf.EXTERN("takum3_print");
   _pf.EXTERN("prints");
   _pf.EXTERN("println");
@@ -298,9 +342,7 @@ void p6::postfix_writer::do_print_node(p6::print_node * const node, int lvl) {
       std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
       exit(1);
     }
-
   }
-
   if (node->newline()) {
     _pf.CALL("println");
   }
@@ -365,8 +407,9 @@ void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int 
 void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
   // TODO
   // ASSERT_SAFE_EXPRESSIONS;
-  //_function =  _symtab.find(node->name());
-  // _reLabel = mklbl(++_lbl);
+  _function =  _symtab.find(node->name());
+  _retLabel = mklbl(++_lbl);
+  _pf.LABEL(_retLabel);
 }
 
 //---------------------------------------------------------------------------
@@ -426,11 +469,11 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
     node->argument()->accept(this, lvl + 2);
     if (_function != nullptr) {
       auto type = _function->type();
-      if (type->name() == cdk::TYPE_INT) {
+      if (type->name() == cdk::TYPE_BALANCED3) {
         _pf.B2I();
         _pf.STFVAL32I();
     
-      } else if (type->name() == cdk::TYPE_DOUBLE) {
+      } else if (type->name() == cdk::TYPE_TAKUM3) {
         _pf.T2D();
         _pf.STFVAL64F();
       } else if (type->name() == cdk::TYPE_STRING || type->name() == cdk::TYPE_POINTER) {
@@ -445,7 +488,7 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
   }
   _pf.LEAVE();
   _pf.RET();
-  //_pf.JMP(_retLabel)
+  if (_function != nullptr) _pf.JMP(_retLabel);
 }
 
 //---------------------------------------------------------------------------

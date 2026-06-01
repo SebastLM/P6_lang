@@ -31,6 +31,8 @@ namespace p6 {
     }
 
   private:
+    bool checkOp(cdk::binary_operation_node *node, int lvl);
+    
     /** Method used to generate sequential labels. */
     inline std::string mklbl(int lbl) {
       std::ostringstream oss;
