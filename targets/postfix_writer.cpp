@@ -404,7 +404,7 @@ void p6::postfix_writer::do_if_node(p6::if_node * const node, int lvl) {
   }
   _pf.B2I();
   _pf.INT(0);
-  _pf.JLT(mklbl(lbl1 = ++_lbl));
+  _pf.JLE(mklbl(lbl1 = ++_lbl));
   node->block()->accept(this, lvl + 2);
   _pf.LABEL(mklbl(lbl1));
 }
@@ -420,7 +420,7 @@ void p6::postfix_writer::do_if_else_node(p6::if_else_node * const node, int lvl)
   }
   _pf.B2I();
   _pf.INT(0);
-  _pf.JLT(mklbl(lbl1 = ++_lbl));
+  _pf.JLE(mklbl(lbl1 = ++_lbl));
   node->thenblock()->accept(this, lvl + 2);
   _pf.JMP(mklbl(lbl2 = ++_lbl));
   _pf.LABEL(mklbl(lbl1));
