@@ -335,10 +335,20 @@ void p6::type_checker::do_while_node(p6::while_node *const node, int lvl) {
 
 void p6::type_checker::do_if_node(p6::if_node *const node, int lvl) {
   node->condition()->accept(this, lvl + 4);
+  if (!node->condition()->is_typed(cdk::TYPE_BALANCED3) && !node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
+    throw std::string(
+      std::string("Expected numeric condition got: ") + node->condition()->type()->to_string()
+    );
+  }
 }
 
 void p6::type_checker::do_if_else_node(p6::if_else_node *const node, int lvl) {
   node->condition()->accept(this, lvl + 4);
+  if (!node->condition()->is_typed(cdk::TYPE_BALANCED3) && !node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
+    throw std::string(
+      std::string("Expected numeric condition got: ") + node->condition()->type()->to_string()
+    );
+  }
 }
 
 //---------------------------------------------------------------------------
