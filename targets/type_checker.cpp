@@ -147,13 +147,13 @@ void p6::type_checker::processBinaryExpression(cdk::binary_operation_node *const
   node->left()->accept(this, lvl + 2);
   node->right()->accept(this, lvl + 2);
 
-  if (!(node->left()->is_typed(cdk::TYPE_BALANCED3) || node->left()->is_typed(cdk::TYPE_INT))
-      && !(node->left()->is_typed(cdk::TYPE_TAKUM3) || node->left()->is_typed(cdk::TYPE_DOUBLE))
-      && !node->left()->is_typed(cdk::TYPE_POINTER))  {
+  if (!(node->left()->is_typed(cdk::TYPE_BALANCED3))
+      && !(node->left()->is_typed(cdk::TYPE_TAKUM3))
+      && !(node->left()->is_typed(cdk::TYPE_POINTER)))  {
         throw std::string("wrong type in left argument of binary expression");
   }
-  if (!(node->right()->is_typed(cdk::TYPE_BALANCED3) || node->right()->is_typed(cdk::TYPE_INT))
-      && !(node->right()->is_typed(cdk::TYPE_TAKUM3) || node->right()->is_typed(cdk::TYPE_DOUBLE))
+  if (!(node->right()->is_typed(cdk::TYPE_BALANCED3))
+      && !(node->right()->is_typed(cdk::TYPE_TAKUM3))
       && !node->right()->is_typed(cdk::TYPE_POINTER))  {
         throw std::string("wrong type in right argument of binary expression");
   }
@@ -177,7 +177,7 @@ void p6::type_checker::processBinaryMulExpression(cdk::binary_operation_node *co
   processBinaryExpression(node, lvl);
 
   if (real_op(node)) {
-    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));  
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_TAKUM3));  
   } else if (int_op(node)) {
     node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
   }
@@ -189,7 +189,7 @@ void p6::type_checker::processBinaryCompareExpression(cdk::binary_operation_node
   processBinaryExpression(node, lvl);
   
   if (real_op(node)) {
-    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));  
+    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
   } else if (int_op(node)) {
     node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
   }
@@ -200,11 +200,11 @@ void p6::type_checker::processBinaryEqualityExpression(cdk::binary_operation_nod
   processBinaryExpression(node, lvl);
   
   if (real_op(node)) {
-    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));  
+    node->type(cdk::primitive_type::create(16, cdk::TYPE_BALANCED3));  
   } else if (int_op(node)) {
     node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
   } else if (pointer_op(node)) {
-    node->type(cdk::primitive_type::create(4, cdk::TYPE_POINTER));  
+    node->type(cdk::primitive_type::create(4, cdk::TYPE_BALANCED3));  
   }
 }
 
