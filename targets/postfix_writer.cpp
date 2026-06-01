@@ -13,7 +13,7 @@ void p6::postfix_writer::do_data_node(cdk::data_node * const node, int lvl) {
 }
 
 void p6::postfix_writer::do_double_node(cdk::double_node * const node, int lvl) {
-  // TODO
+  // empty
 }
 
 void p6::postfix_writer::do_not_node(cdk::not_node * const node, int lvl) {
@@ -65,7 +65,7 @@ void p6::postfix_writer::do_sequence_node(cdk::sequence_node * const node, int l
 //---------------------------------------------------------------------------
 
 void p6::postfix_writer::do_integer_node(cdk::integer_node * const node, int lvl) {
-  _pf.INT(node->value()); // push an integer
+  // empty
 }
 
 void p6::postfix_writer::do_string_node(cdk::string_node * const node, int lvl) {
@@ -552,6 +552,5 @@ void p6::postfix_writer::do_takum3_node(cdk::takum3_node * const node, int lvl) 
 }
 
 void p6::postfix_writer::do_posit3_node(cdk::posit3_node * const node, int lvl) {
-  ASSERT_SAFE_EXPRESSIONS;
-  // TODO
+  // empty
 }

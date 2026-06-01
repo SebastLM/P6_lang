@@ -56,9 +56,7 @@ void p6::type_checker::do_data_node(cdk::data_node *const node, int lvl) {
   // TODO
 }
 void p6::type_checker::do_double_node(cdk::double_node *const node, int lvl) {
-  ASSERT_UNSPEC;
-  node->type(cdk::primitive_type::create(8, cdk::TYPE_DOUBLE));
-  // TODO
+  // empty
 }
 void p6::type_checker::do_not_node(cdk::not_node *const node, int lvl) {
   ASSERT_UNSPEC;
@@ -96,8 +94,7 @@ void p6::type_checker::do_or_node(cdk::or_node *const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::type_checker::do_integer_node(cdk::integer_node *const node, int lvl) {
-  ASSERT_UNSPEC;
-  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  // empty
 }
 
 void p6::type_checker::do_string_node(cdk::string_node *const node, int lvl) {
@@ -455,5 +452,5 @@ void p6::type_checker::do_takum3_node(cdk::takum3_node * const node, int lvl) {
 }
 
 void p6::type_checker::do_posit3_node(cdk::posit3_node * const node, int lvl) {
-  // TODO
+  // empty
 }

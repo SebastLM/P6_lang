@@ -64,7 +64,7 @@ void p6::xml_writer::do_data_node(cdk::data_node * const node, int lvl) {
   // TODO
 }
 void p6::xml_writer::do_double_node(cdk::double_node * const node, int lvl) {
-  process_literal(node, lvl);
+  // empty
 }
 void p6::xml_writer::do_not_node(cdk::not_node * const node, int lvl) {
   do_unary_operation(node, lvl);
@@ -91,7 +91,7 @@ void p6::xml_writer::do_sequence_node(cdk::sequence_node * const node, int lvl) 
 //---------------------------------------------------------------------------
 
 void p6::xml_writer::do_integer_node(cdk::integer_node * const node, int lvl) {
-  process_literal(node, lvl);
+  // empty
 }
 
 void p6::xml_writer::do_string_node(cdk::string_node * const node, int lvl) {
@@ -427,6 +427,5 @@ void p6::xml_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl
 }
 
 void p6::xml_writer::do_posit3_node(cdk::posit3_node * const node, int lvl) {
-  //ASSERT_SAFE_EXPRESSIONS;
-  // TODO
+  // empty
 }
