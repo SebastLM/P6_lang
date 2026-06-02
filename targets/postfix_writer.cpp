@@ -340,6 +340,11 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
 
 void p6::postfix_writer::do_variable_node(cdk::variable_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+  
+  const std::string &id = node->name();
+  auto symbol = _symtab.find(id);
+  if (symbol->global()) _pf.ADDR(symbol->name());
+  else _pf.LOCAL(symbol->offset());
 }
 
 void p6::postfix_writer::do_assignment_node(cdk::assignment_node * const node, int lvl) {

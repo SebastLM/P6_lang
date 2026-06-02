@@ -9,6 +9,7 @@ namespace p6 {
   class symbol {
     std::shared_ptr<cdk::basic_type> _type;
     std::string _name;
+    int _offset;
 
   public:
     symbol(std::shared_ptr<cdk::basic_type> type, const std::string &name) :
@@ -27,6 +28,18 @@ namespace p6 {
     }
     const std::string &name() const {
       return _name;
+    }
+
+    int offset() {
+      return _offset;
+    }
+
+    void setOffset(int offset) {
+      _offset = offset;
+    }
+
+    bool global() const {
+      return _offset == 0;
     }
   };
 
