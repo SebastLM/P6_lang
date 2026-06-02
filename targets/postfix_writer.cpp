@@ -188,10 +188,9 @@ void p6::postfix_writer::do_and_node(cdk::and_node * const node, int lvl) {
   int lbl = ++_lbl;
   node->left()->accept(this, lvl + 2);
   _pf.DUP64();
-  _pf.B2I(); // JNZ only pops 32bits
-  _pf.INT(-1);
-  _pf.EQ(); 
-  _pf.JNZ(mklbl(lbl)); 
+  _pf.B2I();
+  _pf.INT(0);
+  _pf.JLE(mklbl(lbl));
   node->right()->accept(this, lvl + 2);
   _pf.KAND();
   _pf.ALIGN();
@@ -204,10 +203,9 @@ void p6::postfix_writer::do_or_node(cdk::or_node * const node, int lvl) {
   int lbl = ++_lbl;
   node->left()->accept(this, lvl + 2);
   _pf.DUP64();
-  _pf.B2I(); // JNZ only pops 32bits
-  _pf.INT(1);
-  _pf.EQ();
-  _pf.JNZ(mklbl(lbl));
+  _pf.B2I();
+  _pf.INT(0);
+  _pf.JGT(mklbl(lbl));
   node->right()->accept(this, lvl + 2);
   _pf.KOR();
   _pf.ALIGN();
@@ -342,8 +340,6 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
 
 void p6::postfix_writer::do_variable_node(cdk::variable_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  // simplified generation: all variables are global
-  _pf.ADDR(node->name());
 }
 
 void p6::postfix_writer::do_assignment_node(cdk::assignment_node * const node, int lvl) {
