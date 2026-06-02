@@ -13,11 +13,8 @@ void p6::postfix_writer::do_unary_minus_node(cdk::unary_minus_node * const node,
 
   if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
     _pf.BNEG();
-  } else if (node->argument()->is_typed(cdk::TYPE_TAKUM3)) {
-    _pf.TNEG();
   } else {
-    std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
-    exit(1);
+    _pf.TNEG();
   }
 }
 
@@ -420,9 +417,6 @@ void p6::postfix_writer::do_while_node(p6::while_node * const node, int lvl) {
   int lbl1, lbl2;
   _pf.LABEL(mklbl(lbl1 = ++_lbl));
   node->condition()->accept(this, lvl);
-   if (node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
-    _pf.T2B();
-  }
   _pf.B2I();
   _pf.INT(0);
   _pf.JLE(mklbl(lbl2 = ++_lbl));
@@ -435,9 +429,6 @@ void p6::postfix_writer::do_if_node(p6::if_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   int lbl1;
   node->condition()->accept(this, lvl);
-  if (node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
-    _pf.T2B();
-  }
   _pf.B2I();
   _pf.INT(0);
   _pf.JLE(mklbl(lbl1 = ++_lbl));
@@ -449,9 +440,6 @@ void p6::postfix_writer::do_if_else_node(p6::if_else_node * const node, int lvl)
   ASSERT_SAFE_EXPRESSIONS;
   int lbl1, lbl2;
   node->condition()->accept(this, lvl);
-  if (node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
-    _pf.T2B();
-  }
   _pf.B2I();
   _pf.INT(0);
   _pf.JLE(mklbl(lbl1 = ++_lbl));
