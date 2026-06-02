@@ -120,55 +120,73 @@ bool p6::postfix_writer::checkOp(cdk::binary_operation_node *node, int lvl) {
 
 void p6::postfix_writer::do_lt_node(cdk::lt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  if (checkOp(node, lvl)) _pf.CALL("balanced3_lt");
-  else _pf.CALL("takum3_lt");
-
-  _pf.TRASH(16);
+  if (checkOp(node, lvl)) { 
+    _pf.CALL("balanced3_lt");
+    _pf.TRASH(16);
+  } else {
+    _pf.CALL("takum3_lt");
+    _pf.TRASH(32);
+  }
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_le_node(cdk::le_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  if (checkOp(node, lvl)) _pf.CALL("balanced3_le");
-  else _pf.CALL("takum3_le");
-
-  _pf.TRASH(16);
+  if (checkOp(node, lvl)) {
+    _pf.CALL("balanced3_le");
+    _pf.TRASH(16);
+  } else {
+    _pf.CALL("takum3_le");
+    _pf.TRASH(32);
+  }
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_ge_node(cdk::ge_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  if (checkOp(node, lvl)) _pf.CALL("balanced3_ge");
-  else _pf.CALL("takum3_ge");
-
-  _pf.TRASH(16);
+  if (checkOp(node, lvl)) {
+    _pf.CALL("balanced3_ge");
+    _pf.TRASH(16);    
+  } else {
+    _pf.CALL("takum3_ge");
+    _pf.TRASH(32);
+  }
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_gt_node(cdk::gt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  if (checkOp(node, lvl)) _pf.CALL("balanced3_gt");
-  else _pf.CALL("takum3_gt");
-
-  _pf.TRASH(16);
+  if (checkOp(node, lvl)) {
+    _pf.CALL("balanced3_gt");
+    _pf.TRASH(16);
+  } else {
+    _pf.CALL("takum3_gt");
+    _pf.TRASH(32);
+  }
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_ne_node(cdk::ne_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  if (checkOp(node, lvl)) _pf.CALL("balanced3_ne");
-  else _pf.CALL("takum3_ne");
-
-  _pf.TRASH(16);
+  if (checkOp(node, lvl)) {
+    _pf.CALL("balanced3_ne");
+    _pf.TRASH(16);
+  } else { 
+    _pf.CALL("takum3_ne");
+    _pf.TRASH(32);
+  }
   _pf.LDFVAL64I();
 }
 
 void p6::postfix_writer::do_eq_node(cdk::eq_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  if (checkOp(node, lvl)) _pf.CALL("balanced3_eq");
-  else _pf.CALL("takum3_eq");
-
-  _pf.TRASH(16);
+  if (checkOp(node, lvl)) {
+    _pf.CALL("balanced3_eq");
+    _pf.TRASH(16);
+  } else {
+    _pf.CALL("takum3_eq");
+    _pf.TRASH(32);
+  }
   _pf.LDFVAL64I();
 }
 
@@ -190,7 +208,7 @@ void p6::postfix_writer::do_and_node(cdk::and_node * const node, int lvl) {
   _pf.DUP64();
   _pf.B2I();
   _pf.INT(0);
-  _pf.JLE(mklbl(lbl));
+  _pf.JLT(mklbl(lbl));
   node->right()->accept(this, lvl + 2);
   _pf.KAND();
   _pf.ALIGN();
