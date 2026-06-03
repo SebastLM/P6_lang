@@ -98,8 +98,8 @@ type : regular_type { $$ = $1; }
      | void_pointer { $$ = $1; }
      ;
 
-regular_type : tTYPEINT                 { $$ = cdk::primitive_type::create(8, cdk::TYPE_BALANCED3);    }
-             | tTYPEREAL                { $$ = cdk::primitive_type::create(16, cdk::TYPE_TAKUM3); }
+regular_type : tTYPEINT                 { $$ = cdk::balanced3_type::create(); }
+             | tTYPEREAL                { $$ = cdk::takum3_type::create(); }
              | tTYPESTRING              { $$ = cdk::primitive_type::create(4, cdk::TYPE_STRING); }
              | func_type                { $$ = $1; }
              | '[' regular_type ']'     { $$ = cdk::reference_type::create(4, $2);               }

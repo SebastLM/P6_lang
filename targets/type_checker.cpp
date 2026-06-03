@@ -232,7 +232,7 @@ void p6::type_checker::processBinaryMulExpression(cdk::binary_operation_node *co
   processBinaryExpression(node, lvl);
 
   if (!mod && real_op(node)) {
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_TAKUM3));
+    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));
   } else if (int_op(node)) {
     node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
   } else {
@@ -366,11 +366,14 @@ void p6::type_checker::do_or_node(cdk::or_node *const node, int lvl) {
 
 
 void p6::type_checker::do_program_node(p6::program_node *const node, int lvl) {
-  // EMPTY
+  node->statements()->accept(this, lvl);
 }
 
 void p6::type_checker::do_block_node(p6::block_node * const node, int lvl) {
-  // TODO
+  if (node->declarations())
+    node->declarations()->accept(this, lvl);
+  if (node->instructions())
+    node->instructions()->accept(this, lvl);
 }
 
 void p6::type_checker::do_sequence_node(cdk::sequence_node *const node, int lvl) {
@@ -524,8 +527,6 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
   }
 }
 
-
-
 void p6::type_checker::do_variable_node(cdk::variable_node *const node, int lvl) {
   ASSERT_UNSPEC;
   const std::string &id = node->name();
@@ -540,6 +541,15 @@ void p6::type_checker::do_variable_node(cdk::variable_node *const node, int lvl)
 
 void p6::type_checker::do_assignment_node(cdk::assignment_node *const node, int lvl) {
   ASSERT_UNSPEC;
+  
+  node->lvalue()->accept(this, lvl);
+  node->rvalue()->accept(this, lvl + 2);
+
+  if (!compatible_types(node->lvalue()->type(), node->rvalue()->type())) {
+    throw std::string("Incompatible types in assignment expression");
+  }
+
+  node->type(node->lvalue()->type());
 
   // try {
   //   node->lvalue()->accept(this, lvl);
@@ -597,6 +607,11 @@ void p6::type_checker::do_input_node(p6::input_node *const node, int lvl) {
 
 void p6::type_checker::do_while_node(p6::while_node *const node, int lvl) {
   node->condition()->accept(this, lvl + 4);
+  if (!node->condition()->is_typed(cdk::TYPE_BALANCED3)) {
+    throw std::string(
+      std::string("Expected balanced3 condition got: ") + node->condition()->type()->to_string()
+    );
+  }
 }
 
 void p6::type_checker::do_if_node(p6::if_node *const node, int lvl) {
