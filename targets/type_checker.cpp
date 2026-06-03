@@ -8,22 +8,38 @@
 
 // HELPER
 
+bool is_int(std::shared_ptr<cdk::basic_type> type) {
+  return type->name() == cdk::TYPE_BALANCED3;
+}
+
+bool is_real(std::shared_ptr<cdk::basic_type> type) {
+  return type->name() == cdk::TYPE_TAKUM3;
+}
+
+bool is_numeric(std::shared_ptr<cdk::basic_type> type) {
+  return is_int(type) || is_real(type);
+}
+
+bool is_pointer(std::shared_ptr<cdk::basic_type> type) {
+  return type->name() == cdk::TYPE_POINTER;
+}
 
 bool int_op(cdk::binary_operation_node *const node) {
 
-  bool l_type_int = node->left()->is_typed(cdk::TYPE_BALANCED3);
+  bool l_type_int = is_int(node->left()->type());
 
-  bool r_type_int = node->right()->is_typed(cdk::TYPE_BALANCED3);
+  bool r_type_int = is_int(node->right()->type());
 
   return (l_type_int && r_type_int);
 }
 
 bool real_op(cdk::binary_operation_node *const node) {
-  bool l_type_real = node->left()->is_typed(cdk::TYPE_TAKUM3);
+  bool l_type_real = is_real(node->left()->type());
 
-  bool r_type_real = node->right()->is_typed(cdk::TYPE_TAKUM3);
+  bool r_type_real = is_real(node->right()->type());
 
-  bool pointer = node->left()->is_typed(cdk::TYPE_POINTER);
+  bool pointer = is_pointer(node->left()->type()) ||
+                 is_pointer(node->right()->type());
 
   return (!pointer && (l_type_real || r_type_real));
 }
@@ -40,6 +56,97 @@ bool pointer_op(cdk::binary_operation_node *const node) {
   return ((l_type_int && r_type_pointer) || (l_type_pointer && r_type_int));
 }
 
+bool compatible_pointers(std::shared_ptr<cdk::basic_type> l,
+                         std::shared_ptr<cdk::basic_type> r) {
+
+  auto lp = cdk::reference_type::cast(l);
+  auto rp = cdk::reference_type::cast(r);
+
+  if (!lp || !rp)
+    return false;
+
+  auto lref = lp->referenced();
+  auto rref = rp->referenced();
+
+  // void* compatibility
+  if (lref->name() == cdk::TYPE_VOID ||
+      rref->name() == cdk::TYPE_VOID)
+    return true;
+
+  // recursive compatibility
+  if (lref->name() != rref->name())
+    return false;
+
+  // nested pointers
+  if (lref->name() == cdk::TYPE_POINTER)
+    return compatible_pointers(lref, rref);
+
+  return true;
+}
+
+bool compatible_types(std::shared_ptr<cdk::basic_type> l,
+                      std::shared_ptr<cdk::basic_type> r);
+
+bool compatible_functions(std::shared_ptr<cdk::basic_type> l,
+                          std::shared_ptr<cdk::basic_type> r) {
+
+  auto lf = cdk::functional_type::cast(l);
+  auto rf = cdk::functional_type::cast(r);
+
+  if (!lf || !rf)
+    return false;
+
+  if (lf->input_length() != rf->input_length())
+    return false;
+
+  if (lf->output_length() != rf->output_length())
+    return false;
+
+  for (size_t i = 0; i < lf->input_length(); ++i) {
+    if (!compatible_types(lf->input(i), rf->input(i)))
+      return false;
+  }
+
+  for (size_t i = 0; i < lf->output_length(); ++i) {
+    if (!compatible_types(lf->output(i), rf->output(i)))
+      return false;
+  }
+
+  return true;
+}
+
+bool compatible_types(std::shared_ptr<cdk::basic_type> l,
+                      std::shared_ptr<cdk::basic_type> r) {
+
+  // exact same primitive type
+  if (l->name() == r->name()) {
+
+    // pointer subtype checking
+    if (l->name() == cdk::TYPE_POINTER)
+      return compatible_pointers(l, r);
+
+    // functional subtype checking
+    if (l->name() == cdk::TYPE_FUNCTIONAL)
+      return compatible_functions(l, r);
+
+    return true;
+  }
+
+  // int -> real promotion
+  if (is_real(l) && is_int(r))
+    return true;
+
+  // pointer <- null
+  if (is_pointer(l) && is_pointer(r)) {
+
+    auto rp = cdk::reference_type::cast(r);
+
+    if (rp->referenced()->name() == cdk::TYPE_VOID)
+      return true;
+  }
+
+  return false;
+}
 
 //---------------------------------------------------------------------------
 
@@ -280,7 +387,9 @@ void p6::type_checker::do_evaluation_node(p6::evaluation_node *const node, int l
 
 
 void p6::type_checker::do_addressOf_node(p6::addressOf_node * const node, int lvl) {
-  // TODO
+  ASSERT_UNSPEC;
+  node->lvalue()->accept(this, lvl + 2);
+  node->type(cdk::reference_type::create(4, node->lvalue()->type()));
 }
 
 void p6::type_checker::do_index_node(p6::index_node * const node, int lvl) {
@@ -322,42 +431,94 @@ void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lv
 }
 
 
+// void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
+  
+
+//   // If variable is being initialized
+//   if (node->value() != nullptr) {
+//     node->value()->accept(this, lvl + 2);
+
+//     if (node->type()->name() == cdk::TYPE_BALANCED3) {
+//       if (!node->value()->is_typed(cdk::TYPE_BALANCED3)) {
+//         throw std::string("wrong type for initializer (BALANCED3 expected).");
+//       }
+
+//     } else if (node->type()->name() == cdk::TYPE_TAKUM3) {
+//       if (!node->value()->is_typed(cdk::TYPE_BALANCED3) && !node->value()->is_typed(cdk::TYPE_TAKUM3)) {
+//         throw std::string("wrong type for initializer (BALANCED3 or TAKUM3 expected).");
+//       }
+
+//     } else if (node->type()->name() == cdk::TYPE_STRING) {
+//       if (!node->value()->is_typed(cdk::TYPE_STRING)) {
+//         throw std::string("wrong type for initializer (string expected).");
+//       }
+
+
+//     } else if (node->type()->name() == cdk::TYPE_POINTER) {
+      
+//       //
+
+//     } else if (node->type()->name() == cdk::TYPE_FUNCTIONAL) {
+//       // TODO
+
+//       //DAVID: FIXME: trouble!!!
+//       // if (!node->value()->is_typed(cdk::TYPE_POINTER)) {
+//       //   auto in = (cdk::literal_node<int>*)node->value();
+//       //   if (in == nullptr || in->value() != 0) throw std::string("wrong type for initializer (pointer expected).");
+//       // }
+
+//     } else {
+//       throw std::string(
+//         std::string("unknown type for initializer : ") + node->type()->to_string()
+//       );
+//     }
+//   }
+
+
+//   const std::string &id = node->name();
+//   auto symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value());
+//   if (_symtab.insert(id, symbol)) {
+//     _parent->set_new_symbol(symbol);
+//   } else {
+//     throw std::string("variable '" + id + "' redeclared");
+//   }
+// }
+
 void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
-  if (node->value() != nullptr) {
+
+  // infer auto type
+  // TODO 
+
+  // initializer validation
+  if (node->value()) {
+
     node->value()->accept(this, lvl + 2);
 
-    if (node->is_typed(cdk::TYPE_BALANCED3)) {
-      if (!node->value()->is_typed(cdk::TYPE_BALANCED3)) {
-        throw std::string("wrong type for initialized value (balanced3 expected).");
-      }
-    
-    } else if (node->is_typed(cdk::TYPE_TAKUM3)) {
-      if (!node->value()->is_typed(cdk::TYPE_BALANCED3) && !node->value()->is_typed(cdk::TYPE_TAKUM3)) {
-        throw std::string("wrong type for initialized value (integer or double expected).");
-      }
-    
-    } else if (node->is_typed(cdk::TYPE_STRING)) {
-      if (!node->value()->is_typed(cdk::TYPE_STRING)) {
-        throw std::string("wrong type for initialized value (string expected).");
-      }
-    } else if (node->is_typed(cdk::TYPE_POINTER)) {
-      
-    
-    
-      if (!node->value()->is_typed(cdk::TYPE_POINTER)) {
-        auto in = (cdk::literal_node<int>*)node->value();
-        if (in == nullptr || in->value() != 0) throw std::string("wrong type for initialized value (pointer expected).");
-      }
-    
-    } else {
-      throw std::string("unknown type for initialized value.");
+    if (!compatible_types(node->type(),
+                          node->value()->type())) {
+
+      throw std::string(
+        "wrong type for initializer: expected '" +
+        node->type()->to_string() +
+        "' but got '" +
+        node->value()->type()->to_string() +
+        "'"
+      );
     }
   }
 
+  // insert symbol
   const std::string &id = node->name();
-  auto symbol = p6::make_symbol(node->qualifier(), node->type(), node->name(), (bool)node->value());
+
+  auto symbol =
+      p6::make_symbol(node->qualifier(),
+                      node->type(),
+                      id,
+                      (bool)node->value());
+
   if (_symtab.insert(id, symbol)) {
     _parent->set_new_symbol(symbol);
+
   } else {
     throw std::string("variable '" + id + "' redeclared");
   }
@@ -380,24 +541,26 @@ void p6::type_checker::do_variable_node(cdk::variable_node *const node, int lvl)
 void p6::type_checker::do_assignment_node(cdk::assignment_node *const node, int lvl) {
   ASSERT_UNSPEC;
 
-  try {
-    node->lvalue()->accept(this, lvl);
-  } catch (const std::string &id) {
-    auto symbol = make_symbol(0, cdk::primitive_type::create(4, cdk::TYPE_BALANCED3), id, false);
-    _symtab.insert(id, symbol);
-    _parent->set_new_symbol(symbol);  // advise parent that a symbol has been inserted
-    node->lvalue()->accept(this, lvl);
-  }
+  // try {
+  //   node->lvalue()->accept(this, lvl);
+  // } catch (const std::string &id) {
+  //   auto symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value());
+  //   auto symbol = std::make_shared<p6::symbol>(cdk::primitive_type::create(4, cdk::TYPE_INT), id);
+  //   _symtab.insert(id, symbol);
+  //   _parent->set_new_symbol(symbol);  // advise parent that a symbol has been inserted
+  //   node->lvalue()->accept(this, lvl);
+  // }
 
-  if (!node->lvalue()->is_typed(cdk::TYPE_INT))
-    throw std::string("wrong type in left argument of assignment expression");
+  // // TODO
+  // if (!node->lvalue()->is_typed(cdk::TYPE_INT))
+  //   throw std::string("wrong type in left argument of assignment expression");
 
-  node->rvalue()->accept(this, lvl + 2);
-  if (!node->rvalue()->is_typed(cdk::TYPE_INT))
-    throw std::string("wrong type in right argument of assignment expression");
+  // node->rvalue()->accept(this, lvl + 2);
+  // if (!node->rvalue()->is_typed(cdk::TYPE_INT))
+  //   throw std::string("wrong type in right argument of assignment expression");
 
-  // in Simple, expressions are always int
-  node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  // // in Simple, expressions are always int
+  // node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
 }
 
 void p6::type_checker::do_rvalue_node(cdk::rvalue_node *const node, int lvl) {

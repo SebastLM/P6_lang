@@ -7,20 +7,28 @@
 namespace p6 {
 
   class symbol {
+
+    int _qualifier;
     std::shared_ptr<cdk::basic_type> _type;
     std::string _name;
+
+    bool _initialized;
     int _offset;
 
     int _qualifier; // qualifiers: "private", public, forward, extern
     bool _initialized;
 
   public:
-    symbol(std::shared_ptr<cdk::basic_type> type, const std::string &name, int qualifier, bool initialized) :
-        _type(type), _name(name), _qualifier(qualifier), _initialized(initialized) {
+    symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool initialized) :
+        _qualifier(qualifier), _type(type), _name(name), _initialized(initialized) {
     }
 
     virtual ~symbol() {
       // EMPTY
+    }
+
+    int qualifier() const {
+      return _qualifier;
     }
 
     std::shared_ptr<cdk::basic_type> type() const {
@@ -54,9 +62,8 @@ namespace p6 {
     }
   };
 
-  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name,
-                          bool initialized) {
-    return std::make_shared<symbol>(type, name, qualifier, initialized);
+  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool initialized) {
+    return std::make_shared<symbol>(qualifier, type, name, initialized);
   }
 
 } // p6

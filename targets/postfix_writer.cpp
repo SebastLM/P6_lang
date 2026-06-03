@@ -235,19 +235,16 @@ void p6::postfix_writer::do_or_node(cdk::or_node * const node, int lvl) {
 
 
 void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl) {
-  // Note that Simple doesn't have functions. Thus, it doesn't need
-  // a function node. However, it must start in the main function.
-  // The ProgramNode (representing the whole program) doubles as a
-  // main function node.
 
   // generate the main function (RTS mandates that its name be "_main")
   _pf.TEXT();
   _pf.ALIGN();
   _pf.GLOBAL("_main", _pf.FUNC());
   _pf.LABEL("_main");
-  _pf.ENTER(0);  // p6 doesn't implement local variables
+  _pf.ENTER(0); // TODO CALCULATE THE FRAME SIZE
 
-  _inFunction = true;
+  _inFunctionBody = true;
+
   node->statements()->accept(this, lvl);
 
   // end the main function
@@ -372,7 +369,7 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
 
   int offset =0;
   int sizeOf_type = node->type()->size();
-  if (_inFunction) {
+  if (_inFunctionBody) {
     _offset -= sizeOf_type;
     offset = _offset;
   } else if (_inFunctionArgs) {
@@ -385,7 +382,7 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
     symbol->setOffset(offset);
     reset_new_symbol();
   } // type_checker is in charge of veryfing it doesnt already exist a variable with that name
-  if (_inFunction) {
+  if (_inFunctionBody) {
     if (node->value()) {
       
       if (node->is_typed(cdk::TYPE_BALANCED3)) {
@@ -461,7 +458,7 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
 
 void p6::postfix_writer::do_variable_node(cdk::variable_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  
+
   const std::string &id = node->name();
   auto symbol = _symtab.find(id);
   if (symbol->global()) _pf.ADDR(symbol->name());
@@ -470,26 +467,26 @@ void p6::postfix_writer::do_variable_node(cdk::variable_node * const node, int l
 
 void p6::postfix_writer::do_assignment_node(cdk::assignment_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->rvalue()->accept(this, lvl); // determine the new value
-  _pf.DUP32();
-  if (new_symbol() == nullptr) {
-    node->lvalue()->accept(this, lvl); // where to store the value
-  } else {
-    _pf.DATA(); // variables are all global and live in DATA
-    _pf.ALIGN(); // make sure we are aligned
-    _pf.LABEL(new_symbol()->name()); // name variable location
-    reset_new_symbol();
-    _pf.SINT(0); // initialize it to 0 (zero)
-    _pf.TEXT(); // return to the TEXT segment
-    node->lvalue()->accept(this, lvl);
-  }
-  _pf.STINT(); // store the value at address
+  // node->rvalue()->accept(this, lvl); // determine the new value
+  // _pf.DUP32();
+  // if (new_symbol() == nullptr) {
+  //   node->lvalue()->accept(this, lvl); // where to store the value
+  // } else {
+  //   _pf.DATA(); // variables are all global and live in DATA
+  //   _pf.ALIGN(); // make sure we are aligned
+  //   _pf.LABEL(new_symbol()->name()); // name variable location
+  //   reset_new_symbol();
+  //   _pf.SINT(0); // initialize it to 0 (zero)
+  //   _pf.TEXT(); // return to the TEXT segment
+  //   node->lvalue()->accept(this, lvl);
+  // }
+  // _pf.STINT(); // store the value at address
 }
 
 void p6::postfix_writer::do_rvalue_node(cdk::rvalue_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->lvalue()->accept(this, lvl);
-  _pf.LDINT(); // depends on type size
+  _pf.LDBALANCED3();
 }
 
 
@@ -616,12 +613,20 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
 
 void p6::postfix_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  _pf.BALANCED3(node->value());
+  if (_inFunctionBody) {
+    _pf.BALANCED3(node->value());
+  } else {
+    _pf.SBALANCED3(node->value());
+  }
 }
 
 void p6::postfix_writer::do_takum3_node(cdk::takum3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  _pf.TAKUM3(node->value());
+  if (_inFunctionBody) {
+    _pf.TAKUM3(node->value());
+  } else {
+    _pf.STAKUM3(node->value());
+  }
 }
 
 void p6::postfix_writer::do_string_node(cdk::string_node * const node, int lvl) {
