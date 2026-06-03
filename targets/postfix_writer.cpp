@@ -31,61 +31,64 @@ void p6::postfix_writer::do_unary_plus_node(cdk::unary_plus_node * const node, i
 
 void p6::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+  bool takum_left  = node->left()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+
   node->left()->accept(this, lvl);
-  // TODO
+  if (!takum_left && takum_right) _pf.B2T();
+  
   node->right()->accept(this, lvl);
-  _pf.BADD();
+  if (!takum_right && takum_left) _pf.B2T();
+  // TODO: POINTER + balanced3
+  if (takum_left || takum_right) _pf.TADD();
+  else _pf.BADD();
 }
 
 void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   // need to handle case for pointer subtraction here
   // TODO
+  bool takum_left  = node->left()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+
   node->left()->accept(this, lvl);
+  if (!takum_left && takum_right) _pf.B2T();
+  
   node->right()->accept(this, lvl);
-  _pf.BSUB();
+  if (!takum_right && takum_left) _pf.B2T();
+  // TODO: POINTER subtraction arithmetic
+  if (takum_left || takum_right) _pf.TSUB();
+  else _pf.BSUB();
 }
 
 void p6::postfix_writer::do_mul_node(cdk::mul_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  bool takum3_left = node->left()->is_typed(cdk::TYPE_TAKUM3);
-  bool takum3_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum_left = node->left()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
 
   node->left()->accept(this, lvl);
-  if (!takum3_left && takum3_right) {
-    _pf.B2T();
-  } else if (takum3_left && !takum3_right) {
-    node->right()->accept(this, lvl);
-    _pf.B2T();
-    _pf.TMUL();
-  } else if (takum3_left && takum3_right) {
-    node->right()->accept(this, lvl);
-    _pf.TMUL();
-  } else {
-    node->right()->accept(this, lvl);
-    _pf.BMUL();
-  }
+  if (!takum_left && takum_right) _pf.B2T();
+  
+  node->right()->accept(this, lvl);
+  if (!takum_right && takum_left) _pf.B2T();
+
+  if (takum_left || takum_right) _pf.TMUL();
+  else _pf.BMUL();
 }
 
 void p6::postfix_writer::do_div_node(cdk::div_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  bool takum3_left = node->left()->is_typed(cdk::TYPE_TAKUM3);
-  bool takum3_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum_left = node->left()->is_typed(cdk::TYPE_TAKUM3);
+  bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
 
   node->left()->accept(this, lvl);
-  if (!takum3_left && takum3_right) {
-    _pf.B2T();
-  } else if (takum3_left && !takum3_right) {
-    node->right()->accept(this, lvl);
-    _pf.B2T();
-    _pf.TDIV();
-  } else if (takum3_left && takum3_right) {
-    node->right()->accept(this, lvl);
-    _pf.TDIV();
-  } else {
-    node->right()->accept(this, lvl);
-    _pf.BDIV();
-  }
+  if (!takum_left && takum_right) _pf.B2T();
+  
+  node->right()->accept(this, lvl);
+  if (!takum_right && takum_left) _pf.B2T();
+  
+  if (takum_left || takum_right) _pf.TDIV();
+  else _pf.BDIV();
 }
 
 void p6::postfix_writer::do_mod_node(cdk::mod_node * const node, int lvl) {
