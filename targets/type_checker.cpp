@@ -56,8 +56,7 @@ bool pointer_op(cdk::binary_operation_node *const node) {
   return ((l_type_int && r_type_pointer) || (l_type_pointer && r_type_int));
 }
 
-bool compatible_pointers(std::shared_ptr<cdk::basic_type> l,
-                         std::shared_ptr<cdk::basic_type> r) {
+bool compatible_pointers(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk::basic_type> r) {
 
   auto lp = cdk::reference_type::cast(l);
   auto rp = cdk::reference_type::cast(r);
@@ -84,11 +83,9 @@ bool compatible_pointers(std::shared_ptr<cdk::basic_type> l,
   return true;
 }
 
-bool compatible_types(std::shared_ptr<cdk::basic_type> l,
-                      std::shared_ptr<cdk::basic_type> r);
+bool compatible_types(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk::basic_type> r);
 
-bool compatible_functions(std::shared_ptr<cdk::basic_type> l,
-                          std::shared_ptr<cdk::basic_type> r) {
+bool compatible_functions(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk::basic_type> r) {
 
   auto lf = cdk::functional_type::cast(l);
   auto rf = cdk::functional_type::cast(r);
@@ -115,8 +112,7 @@ bool compatible_functions(std::shared_ptr<cdk::basic_type> l,
   return true;
 }
 
-bool compatible_types(std::shared_ptr<cdk::basic_type> l,
-                      std::shared_ptr<cdk::basic_type> r) {
+bool compatible_types(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk::basic_type> r) {
 
   // exact same primitive type
   if (l->name() == r->name()) {
@@ -154,13 +150,14 @@ bool compatible_types(std::shared_ptr<cdk::basic_type> l,
 
 
 void p6::type_checker::processUnaryExpression(cdk::unary_operation_node *const node, int lvl) {
+  ASSERT_UNSPEC;
   node->argument()->accept(this, lvl + 2);
 
   if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->type(cdk::balanced3_type::create());
 
   } else if(node->argument()->is_typed(cdk::TYPE_TAKUM3)){
-    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));
+    node->type(cdk::takum3_type::create());
 
   } else {
     throw std::string("wrong type in argument of unary expression");
@@ -204,7 +201,7 @@ void p6::type_checker::processBinaryAdditiveExpression(cdk::binary_operation_nod
 
   if (real_op(node)) {
     // real real | int real
-    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));
+    node->type(cdk::takum3_type::create());
 
   } else if (pointer_op(node)) {
     // int point
@@ -212,11 +209,11 @@ void p6::type_checker::processBinaryAdditiveExpression(cdk::binary_operation_nod
 
   } else if (subtraction && (node->left()->is_typed(cdk::TYPE_POINTER) && node->right()->is_typed(cdk::TYPE_POINTER))) {
     // point point
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->type(cdk::balanced3_type::create());
 
   } else if (int_op(node)) {
     // int int
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->type(cdk::balanced3_type::create());
 
   } else {
     std::string operation = subtraction ? " - " : " + ";
@@ -232,9 +229,9 @@ void p6::type_checker::processBinaryMulExpression(cdk::binary_operation_node *co
   processBinaryExpression(node, lvl);
 
   if (!mod && real_op(node)) {
-    node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));
+    node->type(cdk::takum3_type::create());
   } else if (int_op(node)) {
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->type(cdk::balanced3_type::create());
   } else {
     throw std::string(
       std::string("Invalid multiplicative operation types: ") + node->left()->type()->to_string() +
@@ -276,7 +273,7 @@ void p6::type_checker::processBinaryCompareExpression(cdk::binary_operation_node
   processBinaryExpression(node, lvl);
 
   if (real_op(node) || int_op(node)) {
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));  
+    node->type(cdk::balanced3_type::create());  
   } else {
     throw std::string(
       std::string("Invalid comparative operation types: ") + node->left()->type()->to_string() +
@@ -332,10 +329,10 @@ void p6::type_checker::do_not_node(cdk::not_node *const node, int lvl) {
   ASSERT_UNSPEC;
   node->argument()->accept(this, lvl + 2);
   if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->type(cdk::balanced3_type::create());
   } else if (node->argument()->is_typed(cdk::TYPE_UNSPEC)) {
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
-    node->argument()->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->type(cdk::balanced3_type::create());
+    node->argument()->type(cdk::balanced3_type::create());
   } else {
     throw std::string("wrong type in unary logical expression");
   }
@@ -347,7 +344,7 @@ void p6::type_checker::do_and_node(cdk::and_node *const node, int lvl) {
   node->right()->accept(this, lvl + 2);
   
   if (int_op(node))
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->type(cdk::balanced3_type::create());
   else throw std::string("wrong type in 'and' logical expression");
 }
 
@@ -357,7 +354,7 @@ void p6::type_checker::do_or_node(cdk::or_node *const node, int lvl) {
   node->right()->accept(this, lvl + 2);
 
   if (int_op(node))
-    node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+    node->type(cdk::balanced3_type::create());
   else throw std::string("wrong type in 'and' logical expression");
 }
 
@@ -423,7 +420,7 @@ void p6::type_checker::do_alloc_node(p6::alloc_node * const node, int lvl) {
 void p6::type_checker::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
   ASSERT_UNSPEC;
   node->argument()->accept(this, lvl + 2);
-  node->type(cdk::primitive_type::create(4, cdk::TYPE_BALANCED3));
+  node->type(cdk::balanced3_type::create());
 }
 
 
@@ -440,63 +437,10 @@ void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lv
   // TODO
 }
 
-
-// void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
-  
-
-//   // If variable is being initialized
-//   if (node->value() != nullptr) {
-//     node->value()->accept(this, lvl + 2);
-
-//     if (node->type()->name() == cdk::TYPE_BALANCED3) {
-//       if (!node->value()->is_typed(cdk::TYPE_BALANCED3)) {
-//         throw std::string("wrong type for initializer (BALANCED3 expected).");
-//       }
-
-//     } else if (node->type()->name() == cdk::TYPE_TAKUM3) {
-//       if (!node->value()->is_typed(cdk::TYPE_BALANCED3) && !node->value()->is_typed(cdk::TYPE_TAKUM3)) {
-//         throw std::string("wrong type for initializer (BALANCED3 or TAKUM3 expected).");
-//       }
-
-//     } else if (node->type()->name() == cdk::TYPE_STRING) {
-//       if (!node->value()->is_typed(cdk::TYPE_STRING)) {
-//         throw std::string("wrong type for initializer (string expected).");
-//       }
-
-
-//     } else if (node->type()->name() == cdk::TYPE_POINTER) {
-      
-//       //
-
-//     } else if (node->type()->name() == cdk::TYPE_FUNCTIONAL) {
-//       // TODO
-
-//       //DAVID: FIXME: trouble!!!
-//       // if (!node->value()->is_typed(cdk::TYPE_POINTER)) {
-//       //   auto in = (cdk::literal_node<int>*)node->value();
-//       //   if (in == nullptr || in->value() != 0) throw std::string("wrong type for initializer (pointer expected).");
-//       // }
-
-//     } else {
-//       throw std::string(
-//         std::string("unknown type for initializer : ") + node->type()->to_string()
-//       );
-//     }
-//   }
-
-
-//   const std::string &id = node->name();
-//   auto symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value());
-//   if (_symtab.insert(id, symbol)) {
-//     _parent->set_new_symbol(symbol);
-//   } else {
-//     throw std::string("variable '" + id + "' redeclared");
-//   }
-// }
-
 void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
 
   // infer auto type
+
   if(node->is_auto()){
     if(node->value()) {
       node->value()->accept(this, lvl + 2);
@@ -661,12 +605,12 @@ void p6::type_checker::do_return_node(p6::return_node * const node, int lvl) {
 
 void p6::type_checker::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   ASSERT_UNSPEC;
-  node->type(cdk::primitive_type::create(8, cdk::TYPE_BALANCED3));
+  node->type(cdk::balanced3_type::create());
 }
 
 void p6::type_checker::do_takum3_node(cdk::takum3_node * const node, int lvl) {
   ASSERT_UNSPEC;
-  node->type(cdk::primitive_type::create(16, cdk::TYPE_TAKUM3));
+  node->type(cdk::takum3_type::create());
 }
 
 void p6::type_checker::do_string_node(cdk::string_node *const node, int lvl) {

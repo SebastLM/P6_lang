@@ -87,7 +87,7 @@ decl_global :              type   tIDENTIFIER                ';' { $$ = new p6::
                 | tPUBLIC  type   tIDENTIFIER '=' expression ';' { $$ = new p6::var_declaration_node(LINE, 1, false, $2, $3, $5);      delete $3; }
                 | tPUBLIC         tIDENTIFIER '=' expression ';' { $$ = new p6::var_declaration_node(LINE, 1, true, nullptr, $2, $4);  delete $2; }
                 |          tAUTO  tIDENTIFIER '=' expression ';' { $$ = new p6::var_declaration_node(LINE, 0, true, nullptr, $2, $4);  delete $2; }
-                | tPUBLIC  tAUTO  tIDENTIFIER '=' expression ';' { $$ = new p6::var_declaration_node(LINE, 1, false, nullptr, $3, $5); delete $3; }
+                | tPUBLIC  tAUTO  tIDENTIFIER '=' expression ';' { $$ = new p6::var_declaration_node(LINE, 1, true, nullptr, $3, $5); delete $3; }
                 | tFORWARD type   tIDENTIFIER                ';' { $$ = new p6::var_declaration_node(LINE, 2, false, $2, $3, nullptr); delete $3; }
                 | tEXTERN  type   tIDENTIFIER                ';' { $$ = new p6::var_declaration_node(LINE, 3, false, $2, $3, nullptr); delete $3; }
                 ;
