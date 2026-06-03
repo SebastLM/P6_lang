@@ -235,17 +235,15 @@ void p6::postfix_writer::do_or_node(cdk::or_node * const node, int lvl) {
 
 
 void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl) {
-  // Note that Simple doesn't have functions. Thus, it doesn't need
-  // a function node. However, it must start in the main function.
-  // The ProgramNode (representing the whole program) doubles as a
-  // main function node.
 
   // generate the main function (RTS mandates that its name be "_main")
   _pf.TEXT();
   _pf.ALIGN();
   _pf.GLOBAL("_main", _pf.FUNC());
   _pf.LABEL("_main");
-  _pf.ENTER(0);  // p6 doesn't implement local variables
+  _pf.ENTER(0); // TODO CALCULATE THE FRAME SIZE
+
+  _inFunctionBody = true;
 
   node->statements()->accept(this, lvl);
 
@@ -353,12 +351,102 @@ void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int 
 
 
 void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
-  // TODO
+  ASSERT_SAFE_EXPRESSIONS;
+
+  auto id = node->name();
+
+  // type size?
+  int offset = 0, typesize = node->type()->size(); // in bytes
+  std::cout << "ARG: " << id << ", " << typesize << std::endl;
+  if (_inFunctionBody) {
+    std::cout << "IN BODY" << std::endl;
+    _offset -= typesize;
+    offset = _offset;
+  // } else if (_inFunctionArgs) {
+  //   std::cout << "IN ARGS" << std::endl;
+  //   offset = _offset;
+  //   _offset += typesize;
+  } else {
+    std::cout << "GLOBAL!" << std::endl;
+    offset = 0; // global variable
+  }
+  std::cout << "OFFSET: " << id << ", " << offset << std::endl;
+
+  auto symbol = new_symbol();
+  if (symbol) {
+    symbol->setOffset(offset);
+    reset_new_symbol();
+  }
+
+
+  if (_inFunctionBody) {
+
+    if (node->value()) {
+      node->value()->accept(this, lvl);
+      if(node->type()->name() == cdk::TYPE_STRING || node->type()->name() == cdk::TYPE_POINTER) {
+        _pf.LOCAL(symbol->offset());
+        _pf.STINT();
+      
+      } else if (node->type()->name() == cdk::TYPE_BALANCED3) {
+
+        _pf.LOCAL(symbol->offset());
+
+        _pf.STBALANCED3();
+
+      } else if (node->type()->name() == cdk::TYPE_TAKUM3) {
+        if (node->value()->is_typed(cdk::TYPE_BALANCED3))
+          _pf.B2T();
+
+        _pf.LOCAL(symbol->offset());
+        _pf.STTAKUM3();
+      
+      } else {
+        std::cerr << "cannot initialize" << std::endl;
+      }
+    }
+  } else {
+    if (node->value()) {
+      _pf.DATA();
+    } else {
+      _pf.BSS();
+    }
+    _pf.ALIGN();
+
+    if(node->qualifier() == 1) {
+      if (node->type()->name() == cdk::TYPE_FUNCTIONAL) {
+        _pf.GLOBAL(node->name(), _pf.FUNC());
+      } else {
+        _pf.GLOBAL(node->name(), _pf.OBJ());
+      }
+    }
+
+
+    _pf.LABEL(id);
+    node->value()->accept(this, lvl);
+
+    // if (node->value()) {
+      
+    //   if(node->type()->name() == cdk::TYPE_POINTER) {
+
+    //   } else if (node->type()->name() == cdk::TYPE_BALANCED3) {
+    //     _pf.DATA();
+    //     _pf.ALIGN();
+    //     _pf.LABEL(id);
+    //     _pf.STBALANCED3();
+
+    //   } else if (node->type()->name() == cdk::TYPE_TAKUM3) {
+        
+      
+    //   } else {
+    //     std::cerr << "cannot initialize" << std::endl;
+    //   }
+    // }
+  }
 }
 
 void p6::postfix_writer::do_variable_node(cdk::variable_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  
+
   const std::string &id = node->name();
   auto symbol = _symtab.find(id);
   if (symbol->global()) _pf.ADDR(symbol->name());
@@ -367,26 +455,26 @@ void p6::postfix_writer::do_variable_node(cdk::variable_node * const node, int l
 
 void p6::postfix_writer::do_assignment_node(cdk::assignment_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  node->rvalue()->accept(this, lvl); // determine the new value
-  _pf.DUP32();
-  if (new_symbol() == nullptr) {
-    node->lvalue()->accept(this, lvl); // where to store the value
-  } else {
-    _pf.DATA(); // variables are all global and live in DATA
-    _pf.ALIGN(); // make sure we are aligned
-    _pf.LABEL(new_symbol()->name()); // name variable location
-    reset_new_symbol();
-    _pf.SINT(0); // initialize it to 0 (zero)
-    _pf.TEXT(); // return to the TEXT segment
-    node->lvalue()->accept(this, lvl);
-  }
-  _pf.STINT(); // store the value at address
+  // node->rvalue()->accept(this, lvl); // determine the new value
+  // _pf.DUP32();
+  // if (new_symbol() == nullptr) {
+  //   node->lvalue()->accept(this, lvl); // where to store the value
+  // } else {
+  //   _pf.DATA(); // variables are all global and live in DATA
+  //   _pf.ALIGN(); // make sure we are aligned
+  //   _pf.LABEL(new_symbol()->name()); // name variable location
+  //   reset_new_symbol();
+  //   _pf.SINT(0); // initialize it to 0 (zero)
+  //   _pf.TEXT(); // return to the TEXT segment
+  //   node->lvalue()->accept(this, lvl);
+  // }
+  // _pf.STINT(); // store the value at address
 }
 
 void p6::postfix_writer::do_rvalue_node(cdk::rvalue_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->lvalue()->accept(this, lvl);
-  _pf.LDINT(); // depends on type size
+  _pf.LDBALANCED3();
 }
 
 
@@ -513,12 +601,20 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
 
 void p6::postfix_writer::do_balanced3_node(cdk::balanced3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  _pf.BALANCED3(node->value());
+  if (_inFunctionBody) {
+    _pf.BALANCED3(node->value());
+  } else {
+    _pf.SBALANCED3(node->value());
+  }
 }
 
 void p6::postfix_writer::do_takum3_node(cdk::takum3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  _pf.TAKUM3(node->value());
+  if (_inFunctionBody) {
+    _pf.TAKUM3(node->value());
+  } else {
+    _pf.STAKUM3(node->value());
+  }
 }
 
 void p6::postfix_writer::do_string_node(cdk::string_node * const node, int lvl) {
