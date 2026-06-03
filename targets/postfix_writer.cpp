@@ -1,6 +1,7 @@
 #include "targets/type_checker.h"
 #include "targets/postfix_writer.h"
 #include ".auto/all_nodes.h"  // all_nodes.h is automatically generated
+#include "targets/frame_size_calculator.h"
 
 //---------------------------------------------------------------------------
 
@@ -241,7 +242,9 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   _pf.ALIGN();
   _pf.GLOBAL("_main", _pf.FUNC());
   _pf.LABEL("_main");
-  _pf.ENTER(8); // TODO CALCULATE THE FRAME SIZE
+  frame_size_calculator lsc(_compiler, _symtab, _function);
+  node->accept(&lsc, lvl);
+  _pf.ENTER(lsc.localsize()); // total stack size reserved for local variables
 
   _inFunctionBody = true;
 
