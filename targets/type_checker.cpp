@@ -399,14 +399,19 @@ void p6::type_checker::do_index_node(p6::index_node * const node, int lvl) {
   ASSERT_UNSPEC;
   std::shared_ptr < cdk::reference_type > btype;
 
+  // Check base
   if (node->base()) {
     node->base()->accept(this, lvl + 2);
     btype = cdk::reference_type::cast(node->base()->type());
     if (!node->base()->is_typed(cdk::TYPE_POINTER)) throw std::string("pointer expression expected in index left-value");
   }
 
+  // Check index
   node->index()->accept(this, lvl + 2);
-  if (!node->index()->is_typed(cdk::TYPE_INT)) throw std::string("integer expression expected in left-value index");
+
+  if (!node->index()->is_typed(cdk::TYPE_BALANCED3)) {
+    throw std::string("array index must be integer (BALANCED3)");
+  }
 
   node->type(btype->referenced());
 }
@@ -497,8 +502,7 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
 
     node->value()->accept(this, lvl + 2);
 
-    if (!compatible_types(node->type(),
-                          node->value()->type())) {
+    if (!compatible_types(node->type(), node->value()->type())) {
 
       throw std::string(
         "wrong type for initializer: expected '" +
@@ -513,11 +517,7 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
   // insert symbol
   const std::string &id = node->name();
 
-  auto symbol =
-      p6::make_symbol(node->qualifier(),
-                      node->type(),
-                      id,
-                      (bool)node->value());
+  auto symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value());
 
   if (_symtab.insert(id, symbol)) {
     _parent->set_new_symbol(symbol);
@@ -551,26 +551,29 @@ void p6::type_checker::do_assignment_node(cdk::assignment_node *const node, int 
 
   node->type(node->lvalue()->type());
 
-  // try {
-  //   node->lvalue()->accept(this, lvl);
-  // } catch (const std::string &id) {
-  //   auto symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value());
-  //   auto symbol = std::make_shared<p6::symbol>(cdk::primitive_type::create(4, cdk::TYPE_INT), id);
-  //   _symtab.insert(id, symbol);
-  //   _parent->set_new_symbol(symbol);  // advise parent that a symbol has been inserted
-  //   node->lvalue()->accept(this, lvl);
-  // }
+  node->lvalue()->accept(this, lvl);
 
-  // // TODO
-  // if (!node->lvalue()->is_typed(cdk::TYPE_INT))
-  //   throw std::string("wrong type in left argument of assignment expression");
+  auto ltype = node->lvalue()->type();
+  if (!ltype)
+    throw std::string("invalid lvalue in assignment");
 
-  // node->rvalue()->accept(this, lvl + 2);
-  // if (!node->rvalue()->is_typed(cdk::TYPE_INT))
-  //   throw std::string("wrong type in right argument of assignment expression");
+  node->rvalue()->accept(this, lvl + 2);
 
-  // // in Simple, expressions are always int
-  // node->type(cdk::primitive_type::create(4, cdk::TYPE_INT));
+  auto rtype = node->rvalue()->type();
+  if (!rtype)
+    throw std::string("invalid rvalue in assignment");
+
+  if (!compatible_types(ltype, rtype)) {
+    throw std::string(
+      "type mismatch in assignment: cannot assign '" +
+      rtype->to_string() +
+      "' to '" +
+      ltype->to_string() +
+      "'"
+    );
+  }
+
+  node->type(ltype);
 }
 
 void p6::type_checker::do_rvalue_node(cdk::rvalue_node *const node, int lvl) {
@@ -609,25 +612,25 @@ void p6::type_checker::do_while_node(p6::while_node *const node, int lvl) {
   node->condition()->accept(this, lvl + 4);
   if (!node->condition()->is_typed(cdk::TYPE_BALANCED3)) {
     throw std::string(
-      std::string("Expected balanced3 condition got: ") + node->condition()->type()->to_string()
+      std::string("Expected BALANCED3 condition got: ") + node->condition()->type()->to_string()
     );
   }
 }
 
 void p6::type_checker::do_if_node(p6::if_node *const node, int lvl) {
   node->condition()->accept(this, lvl + 4);
-  if (!node->condition()->is_typed(cdk::TYPE_BALANCED3) && !node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
+  if (!node->condition()->is_typed(cdk::TYPE_BALANCED3)) {
     throw std::string(
-      std::string("Expected numeric condition got: ") + node->condition()->type()->to_string()
+      std::string("Expected BALANCED3 condition got: ") + node->condition()->type()->to_string()
     );
   }
 }
 
 void p6::type_checker::do_if_else_node(p6::if_else_node *const node, int lvl) {
   node->condition()->accept(this, lvl + 4);
-  if (!node->condition()->is_typed(cdk::TYPE_BALANCED3) && !node->condition()->is_typed(cdk::TYPE_TAKUM3)) {
+  if (!node->condition()->is_typed(cdk::TYPE_BALANCED3)) {
     throw std::string(
-      std::string("Expected numeric condition got: ") + node->condition()->type()->to_string()
+      std::string("Expected BALANCED3 condition got: ") + node->condition()->type()->to_string()
     );
   }
 }

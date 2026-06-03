@@ -1,6 +1,7 @@
 #include "targets/type_checker.h"
 #include "targets/postfix_writer.h"
 #include ".auto/all_nodes.h"  // all_nodes.h is automatically generated
+#include "targets/frame_size_calculator.h"
 
 //---------------------------------------------------------------------------
 
@@ -241,9 +242,9 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   _pf.ALIGN();
   _pf.GLOBAL("_main", _pf.FUNC());
   _pf.LABEL("_main");
-  _pf.ENTER(8);  // p6 doesn't implement local variables
-
-  _retLabel = mklbl(++_lbl);
+  frame_size_calculator lsc(_compiler, _symtab, _function);
+  node->accept(&lsc, lvl);
+  _pf.ENTER(lsc.localsize()); // total stack size reserved for local variables
 
   _inFunctionBody = true;
   node->statements()->accept(this, lvl);
@@ -471,7 +472,6 @@ void p6::postfix_writer::do_variable_node(cdk::variable_node * const node, int l
 void p6::postfix_writer::do_assignment_node(cdk::assignment_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->rvalue()->accept(this, lvl); // determine the new value
-
   if (node->rvalue()->type()->name() == cdk::TYPE_BALANCED3) {
     _pf.DUP64();
   } else if (node->rvalue()->type()->name() == cdk::TYPE_TAKUM3) {
