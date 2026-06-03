@@ -24,7 +24,7 @@
   std::shared_ptr<cdk::basic_type> type;        /* expression type */
   //-- don't change *any* of these --- END!
 
-  int                   i;          /* integer value */
+  long long             i;          /* integer value */
   long long             ll;         /* long long value */ 
   std::string          *s;          /* symbol name or string literal */
   cdk::basic_node      *node;       /* node pointer */
