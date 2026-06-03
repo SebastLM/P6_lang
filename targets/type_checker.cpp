@@ -421,7 +421,9 @@ void p6::type_checker::do_alloc_node(p6::alloc_node * const node, int lvl) {
 }
 
 void p6::type_checker::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
-  // TODO
+  ASSERT_UNSPEC;
+  node->argument()->accept(this, lvl + 2);
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_BALANCED3));
 }
 
 

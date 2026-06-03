@@ -336,7 +336,9 @@ void p6::postfix_writer::do_alloc_node(p6::alloc_node * const node, int lvl) {
 
 
 void p6::postfix_writer::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
-  // TODO
+  ASSERT_SAFE_EXPRESSIONS;
+  _pf.INT(node->argument()->type()->size());
+  _pf.I2B();
 }
 
 
