@@ -323,8 +323,47 @@ void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lv
 
 
 void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
-  // TODO
+  if (node->value() != nullptr) {
+    node->value()->accept(this, lvl + 2);
+
+    if (node->is_typed(cdk::TYPE_BALANCED3)) {
+      if (!node->value()->is_typed(cdk::TYPE_BALANCED3)) {
+        throw std::string("wrong type for initialized value (balanced3 expected).");
+      }
+    
+    } else if (node->is_typed(cdk::TYPE_TAKUM3)) {
+      if (!node->value()->is_typed(cdk::TYPE_BALANCED3) && !node->value()->is_typed(cdk::TYPE_TAKUM3)) {
+        throw std::string("wrong type for initialized value (integer or double expected).");
+      }
+    
+    } else if (node->is_typed(cdk::TYPE_STRING)) {
+      if (!node->value()->is_typed(cdk::TYPE_STRING)) {
+        throw std::string("wrong type for initialized value (string expected).");
+      }
+    } else if (node->is_typed(cdk::TYPE_POINTER)) {
+      
+    
+    
+      if (!node->value()->is_typed(cdk::TYPE_POINTER)) {
+        auto in = (cdk::literal_node<int>*)node->value();
+        if (in == nullptr || in->value() != 0) throw std::string("wrong type for initialized value (pointer expected).");
+      }
+    
+    } else {
+      throw std::string("unknown type for initialized value.");
+    }
+  }
+
+  const std::string &id = node->name();
+  auto symbol = p6::make_symbol(node->qualifier(), node->type(), node->name(), (bool)node->value());
+  if (_symtab.insert(id, symbol)) {
+    _parent->set_new_symbol(symbol);
+  } else {
+    throw std::string("variable '" + id + "' redeclared");
+  }
 }
+
+
 
 void p6::type_checker::do_variable_node(cdk::variable_node *const node, int lvl) {
   ASSERT_UNSPEC;
@@ -344,7 +383,7 @@ void p6::type_checker::do_assignment_node(cdk::assignment_node *const node, int 
   try {
     node->lvalue()->accept(this, lvl);
   } catch (const std::string &id) {
-    auto symbol = std::make_shared<p6::symbol>(cdk::primitive_type::create(4, cdk::TYPE_INT), id);
+    auto symbol = make_symbol(0, cdk::primitive_type::create(4, cdk::TYPE_BALANCED3), id, false);
     _symtab.insert(id, symbol);
     _parent->set_new_symbol(symbol);  // advise parent that a symbol has been inserted
     node->lvalue()->accept(this, lvl);

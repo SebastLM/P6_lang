@@ -8,7 +8,7 @@ namespace p6 {
   /**
    * Class for describing variable declaration nodes.
    */
-  class var_declaration_node : public cdk::basic_node {
+  class var_declaration_node : public cdk::typed_node {
     int _qualifier;
     bool _is_auto;
     std::shared_ptr<cdk::basic_type> _type;
@@ -18,7 +18,7 @@ namespace p6 {
   public:
     var_declaration_node(int lineno, int qualifier, bool is_auto, std::shared_ptr<cdk::basic_type> type,
                          std::string *name, cdk::expression_node* value) :
-        cdk::basic_node(lineno), _qualifier(qualifier), _is_auto(is_auto), _type(type), 
+        cdk::typed_node(lineno), _qualifier(qualifier), _is_auto(is_auto), _type(type), 
         _name(*name), _value(value) {
     }
 

@@ -247,6 +247,7 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   _pf.LABEL("_main");
   _pf.ENTER(0);  // p6 doesn't implement local variables
 
+  _inFunction = true;
   node->statements()->accept(this, lvl);
 
   // end the main function
@@ -345,6 +346,12 @@ void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * cons
   _function =  _symtab.find(node->name());
   _retLabel = mklbl(++_lbl);
   _pf.LABEL(_retLabel);
+
+  if (node->params()->size() > 0) {
+    _inFunctionArgs = true;
+    // ....
+  }
+  _inFunctionArgs = false;
 }
 
 void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int lvl) {
@@ -353,7 +360,103 @@ void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int 
 
 
 void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
-  // TODO
+
+  if (node->qualifier() == 3) {   // extern
+    _pf.EXTERN(node->name());
+    return;
+  }
+  if (node->qualifier() == 2) {   // forward
+    _pf.EXTERN(node->name());
+    return;
+  }
+
+  int offset =0;
+  int sizeOf_type = node->type()->size();
+  if (_inFunction) {
+    _offset -= sizeOf_type;
+    offset = _offset;
+  } else if (_inFunctionArgs) {
+    offset = _offset;
+    _offset += sizeOf_type;
+  } // else GLOBAL var
+
+  auto symbol = new_symbol();
+  if (symbol != nullptr) {
+    symbol->setOffset(offset);
+    reset_new_symbol();
+  } // type_checker is in charge of veryfing it doesnt already exist a variable with that name
+  if (_inFunction) {
+    if (node->value()) {
+      
+      if (node->is_typed(cdk::TYPE_BALANCED3)) {
+        node->value()->accept(this, lvl);
+        _pf.LOCAL(symbol->offset());
+        _pf.STBALANCED3();
+      } else if (node->is_typed(cdk::TYPE_TAKUM3)) {
+        node->value()->accept(this, lvl);
+        _pf.LOCAL(symbol->offset());
+        _pf.STTAKUM3();
+      } else if (node->is_typed(cdk::TYPE_POINTER) || node->is_typed(cdk::TYPE_STRING)) {
+        node->value()->accept(this, lvl);
+        _pf.LOCAL(symbol->offset());
+        _pf.STINT();
+      } else {  // type function
+        offset = _offset;
+        _offset += sizeOf_type; // in func args
+        // TODO
+      }
+      // auto case handled in type_checker
+    }
+    // else Local non-initialized
+
+  } else { // GLOBAL
+    auto id = node->name();
+    if (!node->value()) {
+      _pf.BSS();
+      _pf.ALIGN();
+      if (node->qualifier() == 1) _pf.GLOBAL(id, _pf.OBJ());
+      _pf.LABEL(id);
+      _pf.SALLOC(sizeOf_type);
+
+    } else {
+      if (node->is_typed(cdk::TYPE_BALANCED3) || node->is_typed(cdk::TYPE_TAKUM3) || node->is_typed(cdk::TYPE_POINTER)) {
+        // -- TODO -- func_type ?
+        _pf.DATA();
+        _pf.ALIGN();
+        if (node->qualifier() == 1) // public
+          _pf.GLOBAL(id, _pf.OBJ());
+        if (node->qualifier() == 2) // forward
+          _pf.GLOBAL(id, _pf.FUNC()); // -- TODO --
+        _pf.LABEL(id);
+        // NOTE: should be done in do_balanced3 node
+        if (node->is_typed(cdk::TYPE_BALANCED3)) {
+          auto lit = dynamic_cast<cdk::balanced3_node*>(node->value());
+          if (lit == nullptr) throw std::string("non-literal initializer for global balanced3");
+          _pf.SBALANCED3(lit->value());
+        } else if (node->is_typed(cdk::TYPE_TAKUM3)) {
+          auto lit = dynamic_cast<cdk::takum3_node*>(node->value());
+          if (lit == nullptr) throw std::string("non-literal initializer for global takum3");
+          _pf.STAKUM3(lit->value());
+        } else if (node->is_typed(cdk::TYPE_POINTER)) {
+          _pf.SINT(0);   // null pointer
+          // ????????????????????????????????????????? initialized as null?
+        } else {
+          // TODO TYPE_FUNCTION 
+        }
+      } else if (node->is_typed(cdk::TYPE_STRING)) {
+        _pf.RODATA();
+        _pf.ALIGN();
+        _pf.LABEL(mklbl(++_lbl));
+        _pf.SSTRING(dynamic_cast<cdk::string_node*>(node->value())->value()); // WRONG
+
+        _pf.DATA();
+        _pf.ALIGN();
+        if (node->qualifier() == 1) _pf.GLOBAL(id, _pf.OBJ());
+        _pf.LABEL(id);
+        _pf.SADDR(mklbl(_lbl));
+      }
+    }
+  }
 }
 
 void p6::postfix_writer::do_variable_node(cdk::variable_node * const node, int lvl) {
