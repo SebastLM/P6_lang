@@ -246,6 +246,8 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   node->accept(&lsc, lvl);
   _pf.ENTER(lsc.localsize()); // total stack size reserved for local variables
 
+  _retLabel = mklbl(++_lbl);
+
   _inFunctionBody = true;
   node->statements()->accept(this, lvl);
   _inFunctionBody = false;
