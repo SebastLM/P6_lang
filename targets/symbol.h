@@ -7,16 +7,12 @@
 namespace p6 {
 
   class symbol {
-
-    int _qualifier;
+    
+    int _qualifier; // qualifiers: "private", public, forward, extern
     std::shared_ptr<cdk::basic_type> _type;
     std::string _name;
-
     bool _initialized;
     int _offset;
-
-    int _qualifier; // qualifiers: "private", public, forward, extern
-    bool _initialized;
 
   public:
     symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool initialized) :
@@ -25,10 +21,6 @@ namespace p6 {
 
     virtual ~symbol() {
       // EMPTY
-    }
-
-    int qualifier() const {
-      return _qualifier;
     }
 
     std::shared_ptr<cdk::basic_type> type() const {
