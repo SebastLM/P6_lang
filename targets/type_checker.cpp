@@ -497,11 +497,17 @@ void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lv
 void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
 
   // infer auto type
-  // TODO 
+  if(node->is_auto()){
+    if(node->value()) {
+      node->value()->accept(this, lvl + 2);
+      node->type(node->value()->type());
+    } else {
+      throw std::string("variable with auto type needs to be initialized");
+    }
+  }
 
   // initializer validation
   if (node->value()) {
-
     node->value()->accept(this, lvl + 2);
 
     if (!compatible_types(node->type(), node->value()->type())) {

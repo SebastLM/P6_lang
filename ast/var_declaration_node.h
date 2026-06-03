@@ -29,6 +29,8 @@ namespace p6 {
 
     std::shared_ptr<cdk::basic_type> type() { return _type; }
 
+    void type(std::shared_ptr <cdk::basic_type> type) noexcept { _type = type; }
+
     std::string name() { return _name; }
 
     cdk::expression_node* value() { return _value; }
