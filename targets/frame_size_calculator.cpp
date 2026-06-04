@@ -75,9 +75,7 @@ void p6::frame_size_calculator::do_or_node(cdk::or_node *const node, int lvl) {
 void p6::frame_size_calculator::do_rvalue_node(cdk::rvalue_node *const node, int lvl) {
   // EMPTY
 }
-void p6::frame_size_calculator::do_string_node(cdk::string_node *const node, int lvl) {
-  // EMPTY
-}
+
 void p6::frame_size_calculator::do_sub_node(cdk::sub_node *const node, int lvl) {
   // EMPTY
 }
@@ -91,7 +89,8 @@ void p6::frame_size_calculator::do_input_node(p6::input_node *const node, int lv
   // EMPTY
 }
 void p6::frame_size_calculator::do_addressOf_node(p6::addressOf_node *const node, int lvl) {
-  // EMPTY
+  node->lvalue()->accept(this, lvl + 2);
+  node->type(cdk::reference_type::create(4, node->lvalue()->type()));
 }
 void p6::frame_size_calculator::do_func_call_node(p6::func_call_node *const node, int lvl) {
   // EMPTY
@@ -114,15 +113,17 @@ void p6::frame_size_calculator::do_alloc_node(p6::alloc_node *const node, int lv
 void p6::frame_size_calculator::do_stop_node(p6::stop_node *const node, int lvl) {
   // EMPTY
 }
-
-void p6::frame_size_calculator::do_balanced3_node(cdk::balanced3_node *const node, int lvl) {
-  // EMPTY
-}
 void p6::frame_size_calculator::do_posit3_node(cdk::posit3_node *const node, int lvl) {
   // EMPTY
 }
+void p6::frame_size_calculator::do_balanced3_node(cdk::balanced3_node *const node, int lvl) {
+  node->type(cdk::balanced3_type::create());
+}
 void p6::frame_size_calculator::do_takum3_node(cdk::takum3_node *const node, int lvl) {
-  // EMPTY
+  node->type(cdk::takum3_type::create());
+}
+void p6::frame_size_calculator::do_string_node(cdk::string_node *const node, int lvl) {
+  node->type(cdk::primitive_type::create(4, cdk::TYPE_STRING));
 }
 
 void p6::frame_size_calculator::do_sequence_node(cdk::sequence_node *const node, int lvl) {
@@ -152,7 +153,12 @@ void p6::frame_size_calculator::do_if_else_node(p6::if_else_node *const node, in
 }
 
 void p6::frame_size_calculator::do_var_declaration_node(p6::var_declaration_node *const node, int lvl) {
-  _localsize += node->type()->size();
+  if (node->is_auto()) {
+    node->value()->accept(this, lvl + 2);
+    _localsize += node->value()->type()->size();
+  } else {
+    _localsize += node->type()->size();
+  }
 }
 
 void p6::frame_size_calculator::do_func_definition_node(p6::func_definition_node *const node, int lvl) {

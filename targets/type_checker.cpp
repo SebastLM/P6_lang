@@ -439,6 +439,7 @@ void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lv
 
 void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
 
+
   // infer auto type
 
   if(node->is_auto()){
