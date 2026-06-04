@@ -449,18 +449,26 @@ void p6::type_checker::do_func_definition_node(p6::func_definition_node * const 
   int is_public = node->is_public() ? 1 : 0;
 
 
-  auto function = p6::make_symbol(is_public, node->type(), name, false, true);
+  std::vector<std::shared_ptr<cdk::basic_type>> input_types;
+  std::vector<std::shared_ptr<cdk::basic_type>> output_type;
 
-  auto func_types = cdk::functional_type::cast(node->type());
-  auto input_struct = func_types->input();
-  
+  for (size_t ax = 0; ax < node->params()->size(); ax++){
+    input_types.push_back(node->param(ax)->type());
+  }
+  output_type.push_back(node->type());
+
+  auto func_type = cdk::functional_type::create(input_types, output_type);
+
+  auto function = p6::make_symbol(is_public, func_type, name, false, true);
+
+  node->params()->accept(this, lvl + 2);
+
   // build vector that will be stored in the function symbol
   std::vector<std::shared_ptr<cdk::basic_type>> arg_types;
-  if (input_struct) {
-    for (size_t i = 0; i < input_struct->length(); ++i) {
-      arg_types.push_back(input_struct->component(i));
-    }
+  for (size_t ax = 0; ax < node->params()->size(); ax++){
+    arg_types.push_back(node->param(ax)->type());
   }
+
   function->set_argument_types(arg_types);
 
   std::shared_ptr<p6::symbol> previous = _symtab.find(function->name());

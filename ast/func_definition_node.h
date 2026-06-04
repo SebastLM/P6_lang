@@ -8,7 +8,7 @@ namespace p6 {
 
   class func_definition_node : public cdk::basic_node {
     bool _is_public;
-    std::shared_ptr<cdk::basic_type> _type;
+    std::shared_ptr<cdk::basic_type> _type; // return type
     std::string _name;
     cdk::sequence_node *_params;
     cdk::basic_node *_block;
@@ -28,6 +28,10 @@ namespace p6 {
     const std::string &name() { return _name; }
 
     cdk::sequence_node *params() { return _params; }
+
+    cdk::typed_node* param(size_t ax) {
+      return dynamic_cast<cdk::typed_node*>(_params->node(ax));
+    }
 
     cdk::basic_node *block() { return _block; }
 

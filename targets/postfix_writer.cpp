@@ -387,7 +387,7 @@ void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, in
   } else if (node->argument()->is_typed(cdk::TYPE_FUNCTIONAL)) {
 
   } else {
-    std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
+    std::cerr << "ERROR: CANNOT HAPPEN! (evaluation)" << std::endl;
     exit(1);
   }
 }
@@ -703,7 +703,7 @@ void p6::postfix_writer::do_print_node(p6::print_node * const node, int lvl) {
       _pf.CALL("takum3_print");
       _pf.TRASH(16);
     } else {
-      std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
+      std::cerr << "ERROR: CANNOT HAPPEN! (print)" << std::endl;
       exit(1);
     }
   }
