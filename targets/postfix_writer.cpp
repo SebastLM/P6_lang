@@ -33,10 +33,19 @@ void p6::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   bool takum_left  = node->left()->is_typed(cdk::TYPE_TAKUM3);
   bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+  // bool pointer_left  = node->left()->is_typed(cdk::TYPE_POINTER);
+  // bool pointer_right = node->right()->is_typed(cdk::TYPE_POINTER);
 
   node->left()->accept(this, lvl);
+  // if (pointer_left) {
+  //   node->right()->accept(this, lvl);
+  //   _pf.B2I();
+
+  // }
+
+
   if (!takum_left && takum_right) _pf.B2T();
-  
+
   node->right()->accept(this, lvl);
   if (!takum_right && takum_left) _pf.B2T();
   // TODO: POINTER + balanced3
@@ -342,7 +351,9 @@ void p6::postfix_writer::do_index_node(p6::index_node * const node, int lvl) {
   }
   node->index()->accept(this, lvl);
   _pf.B2I();
-  _pf.INT(3);
+
+  _pf.INT(node->base()->type()->size());
+
   _pf.SHTL();
   _pf.ADD(); // add pointer and index
 
@@ -354,7 +365,8 @@ void p6::postfix_writer::do_alloc_node(p6::alloc_node * const node, int lvl) {
 
   node->argument()->accept(this, lvl);
   _pf.B2I();
-  _pf.INT(3);
+
+  _pf.INT(node->type()->size());
   _pf.SHTL();
 
   _pf.ALLOC();

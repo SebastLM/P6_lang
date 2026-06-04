@@ -459,6 +459,14 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
         node->value()->type()->to_string() +
         "'"
       );
+    } else {
+      if (node->type()->name() == cdk::TYPE_POINTER) {
+        auto lp = cdk::reference_type::cast(node->value()->type());
+        auto lref = lp->referenced();
+        if (lref == nullptr) {
+          node->value()->type(node->type());
+        }
+      }
     }
   }
 
@@ -495,6 +503,14 @@ void p6::type_checker::do_assignment_node(cdk::assignment_node *const node, int 
 
   if (!compatible_types(node->lvalue()->type(), node->rvalue()->type())) {
     throw std::string("Incompatible types in assignment expression");
+  } else {
+    if (node->rvalue()->type()->name() == cdk::TYPE_POINTER) {
+      auto lp = cdk::reference_type::cast(node->lvalue()->type());
+      auto lref = lp->referenced();
+      if (lref == nullptr) {
+        node->lvalue()->type(node->rvalue()->type());
+      }
+    }
   }
 
   node->type(node->lvalue()->type());
