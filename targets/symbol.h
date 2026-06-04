@@ -13,10 +13,12 @@ namespace p6 {
     std::string _name;
     bool _initialized;
     int _offset;
+    bool _isFunc;
+    std::vector<std::shared_ptr<cdk::basic_type>> _argument_ts;
 
   public:
-    symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool initialized) :
-        _qualifier(qualifier), _type(type), _name(name), _initialized(initialized) {
+    symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool initialized, bool function) :
+        _qualifier(qualifier), _type(type), _name(name), _initialized(initialized), _isFunc(function) {
     }
 
     virtual ~symbol() {
@@ -52,10 +54,26 @@ namespace p6 {
     bool global() const {
       return _offset == 0;
     }
+
+    bool isFunction() {
+      return _isFunc;
+    }
+
+    void set_argument_types(const std::vector<std::shared_ptr<cdk::basic_type>> &types) {
+      _argument_ts = types;
+    }
+
+    std::shared_ptr<cdk::basic_type> argument_type(size_t ax) const {
+      return _argument_ts[ax];
+    }
+
+    size_t n_of_args() {
+      return _argument_ts.size();
+    }
   };
 
-  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool initialized) {
-    return std::make_shared<symbol>(qualifier, type, name, initialized);
+  inline auto make_symbol(int qualifier, std::shared_ptr<cdk::basic_type> type, const std::string &name, bool initialized, bool function) {
+    return std::make_shared<symbol>(qualifier, type, name, initialized, function);
   }
 
 } // p6

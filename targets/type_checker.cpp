@@ -446,8 +446,38 @@ void p6::type_checker::do_func_definition_node(p6::func_definition_node * const 
   // TODO
 }
 
+
 void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lvl) {
-  // TODO
+  ASSERT_UNSPEC;
+
+  const std::string id = node->id();
+  auto symbol = _symtab.find(id);
+  if (symbol == nullptr) throw std::string("symbol '" + id + "' is undeclared");
+  if (!symbol->isFunction()) throw std::string("symbol '" + id + "' is not a function");
+
+  node->type(symbol->type());
+
+  // verificar que o numero de args e igual,
+  if (node->args()->size() == symbol->n_of_args()) {
+    node->args()->accept(this, lvl + 4);
+    for (size_t argX = 0; argX < node->args()->size(); argX++) {
+      cdk::typed_node *nodeX = dynamic_cast<cdk::typed_node*>(node->args()->node(argX));
+      if (nodeX->type() == symbol->argument_type(argX)) continue;
+      
+      cdk::typename_type name = symbol->argument_type(argX)->name();
+      // allow for double <--> int conversions
+      if ((name == cdk::TYPE_BALANCED3 &&  nodeX->type()->name() == cdk::TYPE_TAKUM3) || (name == cdk::TYPE_TAKUM3  &&  nodeX->type()->name() == cdk::TYPE_BALANCED3)) 
+        continue;
+      
+      throw std::string("type mismatch for argument " + std::to_string(argX + 1) + " of '" + id + "'");
+    }
+
+  } else {
+    throw std::string(
+        "number of arguments in call (" + std::to_string(node->args()->size()) + ") must match declaration ("
+            + std::to_string(symbol->n_of_args()) + ")");
+  }
+
 }
 
 void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
@@ -490,8 +520,26 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
 
   // insert symbol
   const std::string &id = node->name();
+  std::shared_ptr<p6::symbol> symbol;
+  if (node->type()->name() == cdk::TYPE_FUNCTIONAL) { // if its a function declaration 
+    symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value(), true);
+    // TODO: messy, change
+    auto func_types = cdk::functional_type::cast(node->type());
+    auto input_struct = func_types->input();
+    
+    // build vector that will be stored in the function symbol
+    std::vector<std::shared_ptr<cdk::basic_type>> arg_types;
+    if (input_struct) {
+        for (size_t i = 0; i < input_struct->length(); i++) {
+            arg_types.push_back(input_struct->component(i));
+        }
+    }
+    symbol->set_argument_types(arg_types); // vector with expected function arg types
 
-  auto symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value());
+  } else {
+    // var declaration
+    symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value(), false); 
+  }
 
   if (_symtab.insert(id, symbol)) {
     _parent->set_new_symbol(symbol);
