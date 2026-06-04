@@ -585,11 +585,11 @@ void p6::type_checker::do_if_else_node(p6::if_else_node *const node, int lvl) {
 
 
 void p6::type_checker::do_next_node(p6::next_node * const node, int lvl) {
-  // TODO
+  // empty
 }
 
 void p6::type_checker::do_stop_node(p6::stop_node * const node, int lvl) {
-  // TODO
+  // empty
 }
 
 void p6::type_checker::do_return_node(p6::return_node * const node, int lvl) {

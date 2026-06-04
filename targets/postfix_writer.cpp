@@ -580,16 +580,45 @@ void p6::postfix_writer::do_input_node(p6::input_node * const node, int lvl) {
 
 void p6::postfix_writer::do_while_node(p6::while_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  int lbl1, lbl2;
-  _pf.LABEL(mklbl(lbl1 = ++_lbl));
+  _forBeg.push(++_lbl);
+  _forEnd.push(++_lbl);
+  _pf.LABEL(mklbl(_forBeg.top()));
   node->condition()->accept(this, lvl);
   _pf.B2I();
   _pf.INT(0);
-  _pf.JLE(mklbl(lbl2 = ++_lbl));
+  _pf.JLE(mklbl(_forEnd.top()));
   node->block()->accept(this, lvl + 2);
-  _pf.JMP(mklbl(lbl1));
-  _pf.LABEL(mklbl(lbl2));
+  _pf.JMP(mklbl(_forBeg.top()));
+  _pf.LABEL(mklbl(_forEnd.top()));
+
+  _forBeg.pop();
+  _forEnd.pop();
 }
+
+void p6::postfix_writer::do_next_node(p6::next_node * const node, int lvl) {
+  //ASSERT_SAFE_EXPRESSIONS;
+  int n = node->level();
+  if (_forBeg.size() > 0 && _forBeg.size() < (size_t)n) {
+    std::cerr << "ERROR: CANNOT HAPPEN! -> Invalid Next" << std::endl;
+    exit(1);
+  }
+  auto tmp = _forBeg;
+  for (int i = 1; i < n; i++) tmp.pop();
+  _pf.JMP(mklbl(tmp.top()));
+}
+
+void p6::postfix_writer::do_stop_node(p6::stop_node * const node, int lvl) {
+  // ASSERT_SAFE_EXPRESSION;
+  int n = node->level();
+  if (_forEnd.size() > 0 && _forEnd.size() < (size_t)n) {
+    std::cerr << "ERROR: CANNOT HAPPEN! -> Invalid Stop" << std::endl;
+    exit(1);
+  }
+  auto tmp = _forEnd;
+  for (int i = 1; i < n; i++)  tmp.pop();
+  _pf.JMP(mklbl(tmp.top()));
+}
+
 
 void p6::postfix_writer::do_if_node(p6::if_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
@@ -616,14 +645,6 @@ void p6::postfix_writer::do_if_else_node(p6::if_else_node * const node, int lvl)
   _pf.LABEL(mklbl(lbl1 = lbl2));
 }
 
-
-void p6::postfix_writer::do_next_node(p6::next_node * const node, int lvl) {
-  // TODO 
-}
-
-void p6::postfix_writer::do_stop_node(p6::stop_node * const node, int lvl) {
-  // TODO
-}
 
 void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
   if (node->argument() != nullptr) {

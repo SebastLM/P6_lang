@@ -2,6 +2,7 @@
 
 #include "targets/basic_ast_visitor.h"
 
+#include <stack>
 #include <sstream>
 #include <cdk/emitters/basic_postfix_emitter.h>
 
@@ -20,6 +21,7 @@ namespace p6 {
     std::string _retLabel;
     bool _inFunctionBody, _inFunctionArgs;
     
+    std::stack<int> _forEnd, _forBeg;
 
   public:
     postfix_writer(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<p6::symbol> &symtab,
