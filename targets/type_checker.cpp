@@ -210,6 +210,13 @@ void p6::type_checker::processBinaryAdditiveExpression(cdk::binary_operation_nod
     node->type(ptr);
   } else if (subtraction && (node->left()->is_typed(cdk::TYPE_POINTER) && node->right()->is_typed(cdk::TYPE_POINTER))) {
     // point point
+    if (!compatible_pointers(node->left()->type(), node->right()->type())) {
+      throw std::string(
+        std::string("Invalid operation types: ") + node->left()->type()->to_string() +
+                                          " - " + node->right()->type()->to_string()
+      );
+    }
+
     node->type(cdk::balanced3_type::create());
 
   } else if (int_op(node)) {

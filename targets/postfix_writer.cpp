@@ -74,7 +74,7 @@ void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   // need to handle case for pointer subtraction here
   // TODO
-  std::shared_ptr < cdk::reference_type > btype;
+  std::shared_ptr < cdk::reference_type > type;
 
   bool takum_left  = node->left()->is_typed(cdk::TYPE_TAKUM3);
   bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
@@ -82,13 +82,33 @@ void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
   bool pointer_right = node->right()->is_typed(cdk::TYPE_POINTER);
 
   node->left()->accept(this, lvl);
-  if (pointer_left) {
+
+  if (pointer_left && pointer_right) {
+    type = cdk::reference_type::cast(node->left()->type());
+    int lbl = ++_lbl;
+    node->right()->accept(this, lvl);
+    _pf.SUB();
+
+    _pf.DUP32();
+    _pf.INT(0);
+    _pf.JGE(mklbl(lbl)); // label
+    _pf.NEG();
+
+    _pf.LABEL(mklbl(lbl));
+    _pf.INT(type->referenced()->size());
+
+
+    _pf.DIV();
+    _pf.I2B();
+
+
+  } else if (pointer_left) {
     node->right()->accept(this, lvl);
     _pf.B2I();
 
     // Get size of the referenced type
-    btype = cdk::reference_type::cast(node->left()->type());
-    _pf.INT(btype->referenced()->size());
+    type = cdk::reference_type::cast(node->left()->type());
+    _pf.INT(type->referenced()->size());
     _pf.MUL();
 
     _pf.ADD();
@@ -96,8 +116,8 @@ void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
     _pf.B2I();
 
     // Get size of the referenced type
-    btype = cdk::reference_type::cast(node->right()->type());
-    _pf.INT(btype->referenced()->size());
+    type = cdk::reference_type::cast(node->right()->type());
+    _pf.INT(type->referenced()->size());
     _pf.MUL();
 
     node->right()->accept(this, lvl);
