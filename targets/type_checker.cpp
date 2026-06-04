@@ -530,9 +530,9 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
     // build vector that will be stored in the function symbol
     std::vector<std::shared_ptr<cdk::basic_type>> arg_types;
     if (input_struct) {
-        for (size_t i = 0; i < input_struct->length(); i++) {
-            arg_types.push_back(input_struct->component(i));
-        }
+      for (size_t i = 0; i < input_struct->length(); ++i) {
+        arg_types.push_back(input_struct->component(i));
+      }
     }
     symbol->set_argument_types(arg_types); // vector with expected function arg types
 

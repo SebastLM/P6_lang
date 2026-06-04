@@ -384,6 +384,8 @@ void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, in
     _pf.TRASH(16);
   } else if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
     _pf.TRASH(8);
+  } else if (node->argument()->is_typed(cdk::TYPE_FUNCTIONAL)) {
+
   } else {
     std::cerr << "ERROR: CANNOT HAPPEN!" << std::endl;
     exit(1);
@@ -469,23 +471,28 @@ void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int 
   ASSERT_SAFE_EXPRESSIONS;
 
   auto symbol = _symtab.find(node->id());
-
   size_t argsSize = 0, n_args = node->args()->size();
   if (n_args > 0) {
     for (int argX = n_args - 1; argX >= 0; argX--) {
       cdk::expression_node *arg = dynamic_cast<cdk::expression_node*>(node->args()->node(argX));
       arg->accept(this, lvl + 2);
-      if (symbol->argument_type(argX)->name() == cdk::TYPE_TAKUM3 && arg->is_typed(cdk::TYPE_BALANCED3))
+
+      if (symbol->argument_type(argX)->name() == cdk::TYPE_TAKUM3 && arg->is_typed(cdk::TYPE_BALANCED3)) {
         _pf.B2T();
-      else if (symbol->argument_type(argX)->name() == cdk::TYPE_BALANCED3 && arg->is_typed(cdk::TYPE_TAKUM3))
+      } else if (symbol->argument_type(argX)->name() == cdk::TYPE_BALANCED3 && arg->is_typed(cdk::TYPE_TAKUM3)) {
         _pf.T2B();
-      argsSize += symbol->argument_type(argX)->size();
-      if (symbol->is_typed(cdk::TYPE_BALANCED3)) {
-        _pf.LDBALANCED3();
-      } else if (symbol->is_typed(cdk::TYPE_TAKUM3)) {
-        _pf.LDTAKUM3();
-      } else if (symbol->is_typed(cdk::TYPE_POINTER) || symbol->is_typed(cdk::TYPE_STRING)) {
-        _pf.LDFVAL32I();
+      }
+
+      if(symbol->qualifier() == 3) {
+        if(symbol->argument_type(argX)->name() == cdk::TYPE_BALANCED3) {
+          argsSize += 4;
+          _pf.B2I();
+        } else if (symbol->argument_type(argX)->name() == cdk::TYPE_TAKUM3) {
+          argsSize += 8;
+          _pf.T2D();
+        }
+      } else {
+        argsSize += symbol->argument_type(argX)->size();
       }
     }
   }
