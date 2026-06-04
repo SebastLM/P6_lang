@@ -444,6 +444,40 @@ void p6::type_checker::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
 
 void p6::type_checker::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
   // TODO
+  std::string name = node->name();
+
+  int is_public = node->is_public() ? 1 : 0;
+
+
+  auto function = p6::make_symbol(is_public, node->type(), name, false, true);
+
+  auto func_types = cdk::functional_type::cast(node->type());
+  auto input_struct = func_types->input();
+  
+  // build vector that will be stored in the function symbol
+  std::vector<std::shared_ptr<cdk::basic_type>> arg_types;
+  if (input_struct) {
+    for (size_t i = 0; i < input_struct->length(); ++i) {
+      arg_types.push_back(input_struct->component(i));
+    }
+  }
+  function->set_argument_types(arg_types);
+
+  std::shared_ptr<p6::symbol> previous = _symtab.find(function->name());
+
+  if (previous) {
+    if (previous->qualifier() == 2) {
+      _symtab.replace(function->name(), function);
+      _parent->set_new_symbol(function);
+    } else {
+      throw std::string("conflicting definition for '" + function->name() + "'");
+    }
+
+  } else {
+    _symtab.insert(function->name(), function);
+    _parent->set_new_symbol(function);
+  }
+
 }
 
 

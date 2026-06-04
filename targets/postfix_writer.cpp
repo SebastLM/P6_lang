@@ -453,18 +453,54 @@ void p6::postfix_writer::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
 
 
 void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
-  // TODO
-  // ASSERT_SAFE_EXPRESSIONS;
-  _function =  _symtab.find(node->name());
+  if (_inFunctionBody || _inFunctionArgs) {
+    std::cerr <<  "Cannot define function in body or in arguments"  << std::endl;
+    exit(1);
+  }
+  ASSERT_SAFE_EXPRESSIONS;
+  
+  _function =  new_symbol();
+  
   _retLabel = mklbl(++_lbl);
-  _pf.LABEL(_retLabel);
+  
+  _offset = 8; // IP, FP
+  _symtab.push();
 
   if (node->params()->size() > 0) {
     _inFunctionArgs = true;
-    // ....
+    for (size_t ix = 0; ix < node->params()->size(); ix++) {
+      cdk::basic_node *arg = node->params()->node(ix);
+      if (arg == nullptr) break; // this means an empty sequence of arguments
+      arg->accept(this, 0); // the function symbol is at the top of the stack
+    }
+
+
+    _inFunctionArgs = false;
   }
-  _inFunctionArgs = false;
-  _inFunctionBody = false;
+
+
+  _pf.TEXT();
+  _pf.ALIGN();
+  if (node->is_public()) _pf.GLOBAL(_function->name(), _pf.FUNC());
+  _pf.LABEL(_function->name());
+
+  frame_size_calculator lsc(_compiler, _symtab, _function);
+  node->accept(&lsc, lvl);
+  _pf.ENTER(lsc.localsize());
+
+
+  
+  bool was_in_function = _inFunctionBody; 
+  _inFunctionBody = true;
+  node->block()->accept(this, lvl + 4); 
+  _inFunctionBody = was_in_function;
+
+  _pf.LABEL(_retLabel);
+  _pf.LEAVE();
+  _pf.RET();
+
+  _symtab.pop();
+
 }
 
 void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int lvl) {
