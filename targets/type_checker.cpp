@@ -404,7 +404,12 @@ void p6::type_checker::do_index_node(p6::index_node * const node, int lvl) {
 }
 
 void p6::type_checker::do_alloc_node(p6::alloc_node * const node, int lvl) {
-  // TODO
+  ASSERT_UNSPEC;
+  node->argument()->accept(this, lvl + 2);
+  if (!node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
+    throw std::string("BALANCED3 expression expected in allocation expression");
+  }
+  node->type(cdk::reference_type::create(4, nullptr));
 }
 
 void p6::type_checker::do_sizeof_node(p6::sizeof_node * const node, int lvl) {

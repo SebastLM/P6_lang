@@ -328,12 +328,37 @@ void p6::postfix_writer::do_addressOf_node(p6::addressOf_node * const node, int 
 
 
 void p6::postfix_writer::do_index_node(p6::index_node * const node, int lvl) {
-  // TODO
+  ASSERT_SAFE_EXPRESSIONS;
+
+  if (node->base()) {
+    node->base()->accept(this, lvl);
+  } else {
+    // TODO
+    // if (_function) {
+    //   _pf.LOCV(-_function->type()->size());
+    // } else {
+    //   std::cerr << "FATAL: " << node->lineno() << ": trying to use return value outside function" << std::endl;
+    // }
+  }
+  node->index()->accept(this, lvl);
+  _pf.B2I();
+  _pf.INT(3);
+  _pf.SHTL();
+  _pf.ADD(); // add pointer and index
+
 }
 
 
 void p6::postfix_writer::do_alloc_node(p6::alloc_node * const node, int lvl) {
-  // TODO
+  ASSERT_SAFE_EXPRESSIONS;
+
+  node->argument()->accept(this, lvl);
+  _pf.B2I();
+  _pf.INT(3);
+  _pf.SHTL();
+
+  _pf.ALLOC();
+  _pf.SP();
 }
 
 
