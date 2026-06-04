@@ -21,7 +21,7 @@ bool is_numeric(std::shared_ptr<cdk::basic_type> type) {
 }
 
 bool is_pointer(std::shared_ptr<cdk::basic_type> type) {
-  return type->name() == cdk::TYPE_POINTER;
+  return type && type->name() == cdk::TYPE_POINTER;
 }
 
 bool int_op(cdk::binary_operation_node *const node) {
@@ -68,8 +68,7 @@ bool compatible_pointers(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk
   auto rref = rp->referenced();
 
   // void* compatibility
-  if (lref->name() == cdk::TYPE_VOID ||
-      rref->name() == cdk::TYPE_VOID)
+  if (rref == nullptr)
     return true;
 
   // recursive compatibility
@@ -131,15 +130,6 @@ bool compatible_types(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk::b
   // int -> real promotion
   if (is_real(l) && is_int(r))
     return true;
-
-  // pointer <- null
-  if (is_pointer(l) && is_pointer(r)) {
-
-    auto rp = cdk::reference_type::cast(r);
-
-    if (rp->referenced()->name() == cdk::TYPE_VOID)
-      return true;
-  }
 
   return false;
 }
@@ -621,7 +611,7 @@ void p6::type_checker::do_string_node(cdk::string_node *const node, int lvl) {
 
 void p6::type_checker::do_null_node(p6::null_node *const node, int lvl) {
   ASSERT_UNSPEC;
-  // TODO
+  node->type(cdk::reference_type::create(4, nullptr));
 }
 
 void p6::type_checker::do_posit3_node(cdk::posit3_node * const node, int lvl) {

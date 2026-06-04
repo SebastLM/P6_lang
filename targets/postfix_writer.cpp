@@ -304,6 +304,8 @@ void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, in
   node->argument()->accept(this, lvl); // determine the value
   if (node->argument()->is_typed(cdk::TYPE_INT)) {
     _pf.TRASH(4); // delete the evaluated value
+  } else if (node->argument()->is_typed(cdk::TYPE_POINTER)) {
+    _pf.TRASH(4); // delete the evaluated value
   } else if (node->argument()->is_typed(cdk::TYPE_STRING)) {
     _pf.TRASH(4); // delete the evaluated value's address
   } else if (node->argument()->is_typed(cdk::TYPE_TAKUM3)) {
@@ -321,7 +323,7 @@ void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, in
 
 
 void p6::postfix_writer::do_addressOf_node(p6::addressOf_node * const node, int lvl) {
-  // TODO
+  node->lvalue()->accept(this, lvl + 2);
 }
 
 
@@ -662,7 +664,12 @@ void p6::postfix_writer::do_string_node(cdk::string_node * const node, int lvl) 
 }
 
 void p6::postfix_writer::do_null_node(p6::null_node * const node, int lvl) {
-  // TODO
+  ASSERT_SAFE_EXPRESSIONS;
+  if (_inFunctionBody) {
+    _pf.INT(0);
+  } else {
+    _pf.SINT(0);
+  }
 }
 
 void p6::postfix_writer::do_posit3_node(cdk::posit3_node * const node, int lvl) {
