@@ -194,9 +194,20 @@ void p6::type_checker::processBinaryAdditiveExpression(cdk::binary_operation_nod
     node->type(cdk::takum3_type::create());
 
   } else if (pointer_op(node)) {
-    // int point
-    node->type(cdk::primitive_type::create(4, cdk::TYPE_POINTER));
 
+    auto lt = node->left()->type();
+    auto rt = node->right()->type();
+
+    auto lp = cdk::reference_type::cast(lt);
+    auto rp = cdk::reference_type::cast(rt);
+
+    auto ptr = lp ? lp : rp;
+
+    if (!ptr) {
+      throw std::string("expected pointer type");
+    }
+
+    node->type(ptr);
   } else if (subtraction && (node->left()->is_typed(cdk::TYPE_POINTER) && node->right()->is_typed(cdk::TYPE_POINTER))) {
     // point point
     node->type(cdk::balanced3_type::create());
@@ -461,10 +472,10 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
       );
     } else {
       if (node->type()->name() == cdk::TYPE_POINTER) {
-        auto lp = cdk::reference_type::cast(node->value()->type());
-        auto lref = lp->referenced();
-        if (lref == nullptr) {
-          node->value()->type(node->type());
+        auto rp = cdk::reference_type::cast(node->value()->type());
+        auto lp = cdk::reference_type::cast(node->type());
+        if (rp->referenced() == nullptr) {
+          node->value()->type(lp->referenced());
         }
       }
     }
@@ -503,14 +514,6 @@ void p6::type_checker::do_assignment_node(cdk::assignment_node *const node, int 
 
   if (!compatible_types(node->lvalue()->type(), node->rvalue()->type())) {
     throw std::string("Incompatible types in assignment expression");
-  } else {
-    if (node->rvalue()->type()->name() == cdk::TYPE_POINTER) {
-      auto lp = cdk::reference_type::cast(node->lvalue()->type());
-      auto lref = lp->referenced();
-      if (lref == nullptr) {
-        node->lvalue()->type(node->rvalue()->type());
-      }
-    }
   }
 
   node->type(node->lvalue()->type());
@@ -535,6 +538,15 @@ void p6::type_checker::do_assignment_node(cdk::assignment_node *const node, int 
       ltype->to_string() +
       "'"
     );
+  } else {
+    if (node->lvalue()->type()->name() == cdk::TYPE_POINTER) {
+      auto lp = cdk::reference_type::cast(node->lvalue()->type());
+      auto rp = cdk::reference_type::cast(node->rvalue()->type());
+
+      if (rp->referenced() == nullptr) {
+        node->rvalue()->type(lp->referenced());
+      }
+    }
   }
 
   node->type(ltype);

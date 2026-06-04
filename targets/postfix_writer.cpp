@@ -31,43 +31,86 @@ void p6::postfix_writer::do_unary_plus_node(cdk::unary_plus_node * const node, i
 
 void p6::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+  std::shared_ptr < cdk::reference_type > btype;
+
   bool takum_left  = node->left()->is_typed(cdk::TYPE_TAKUM3);
   bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
-  // bool pointer_left  = node->left()->is_typed(cdk::TYPE_POINTER);
-  // bool pointer_right = node->right()->is_typed(cdk::TYPE_POINTER);
+  bool pointer_left  = node->left()->is_typed(cdk::TYPE_POINTER);
+  bool pointer_right = node->right()->is_typed(cdk::TYPE_POINTER);
 
   node->left()->accept(this, lvl);
-  // if (pointer_left) {
-  //   node->right()->accept(this, lvl);
-  //   _pf.B2I();
+  if (pointer_left) {
+    node->right()->accept(this, lvl);
+    _pf.B2I();
 
-  // }
+    // Get size of the referenced type
+    btype = cdk::reference_type::cast(node->left()->type());
+    _pf.INT(btype->referenced()->size());
+    _pf.MUL();
 
+    _pf.ADD();
+  } else if (pointer_right) {
+    _pf.B2I();
 
-  if (!takum_left && takum_right) _pf.B2T();
+    // Get size of the referenced type
+    btype = cdk::reference_type::cast(node->right()->type());
+    _pf.INT(btype->referenced()->size());
+    _pf.MUL();
 
-  node->right()->accept(this, lvl);
-  if (!takum_right && takum_left) _pf.B2T();
-  // TODO: POINTER + balanced3
-  if (takum_left || takum_right) _pf.TADD();
-  else _pf.BADD();
+    node->right()->accept(this, lvl);
+    _pf.ADD();
+  } else {
+    if (!takum_left && takum_right) _pf.B2T();
+
+    node->right()->accept(this, lvl);
+    if (!takum_right && takum_left) _pf.B2T();
+    // TODO: POINTER + balanced3
+    if (takum_left || takum_right) _pf.TADD();
+    else _pf.BADD();
+  }
 }
 
 void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   // need to handle case for pointer subtraction here
   // TODO
+  std::shared_ptr < cdk::reference_type > btype;
+
   bool takum_left  = node->left()->is_typed(cdk::TYPE_TAKUM3);
   bool takum_right = node->right()->is_typed(cdk::TYPE_TAKUM3);
+  bool pointer_left  = node->left()->is_typed(cdk::TYPE_POINTER);
+  bool pointer_right = node->right()->is_typed(cdk::TYPE_POINTER);
 
   node->left()->accept(this, lvl);
-  if (!takum_left && takum_right) _pf.B2T();
-  
-  node->right()->accept(this, lvl);
-  if (!takum_right && takum_left) _pf.B2T();
-  // TODO: POINTER subtraction arithmetic
-  if (takum_left || takum_right) _pf.TSUB();
-  else _pf.BSUB();
+  if (pointer_left) {
+    node->right()->accept(this, lvl);
+    _pf.B2I();
+
+    // Get size of the referenced type
+    btype = cdk::reference_type::cast(node->left()->type());
+    _pf.INT(btype->referenced()->size());
+    _pf.MUL();
+
+    _pf.ADD();
+  } else if (pointer_right) {
+    _pf.B2I();
+
+    // Get size of the referenced type
+    btype = cdk::reference_type::cast(node->right()->type());
+    _pf.INT(btype->referenced()->size());
+    _pf.MUL();
+
+    node->right()->accept(this, lvl);
+    _pf.ADD();
+  } else {
+    if (!takum_left && takum_right) _pf.B2T();
+
+    node->right()->accept(this, lvl);
+    if (!takum_right && takum_left) _pf.B2T();
+    // TODO: POINTER subtraction arithmetic
+    if (takum_left || takum_right) _pf.TSUB();
+    else _pf.BSUB();
+  }
 }
 
 void p6::postfix_writer::do_mul_node(cdk::mul_node * const node, int lvl) {
@@ -352,9 +395,10 @@ void p6::postfix_writer::do_index_node(p6::index_node * const node, int lvl) {
   node->index()->accept(this, lvl);
   _pf.B2I();
 
-  _pf.INT(node->base()->type()->size());
+  _pf.INT(node->type()->size());
+  _pf.MUL();
 
-  _pf.SHTL();
+
   _pf.ADD(); // add pointer and index
 
 }
