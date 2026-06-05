@@ -124,7 +124,7 @@ void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
 
     node->right()->accept(this, lvl);
     if (!takum_right && takum_left) _pf.B2T();
-    // TODO: POINTER subtraction arithmetic
+
     if (takum_left || takum_right) _pf.TSUB();
     else _pf.BSUB();
   }
@@ -401,20 +401,13 @@ void p6::postfix_writer::do_index_node(p6::index_node * const node, int lvl) {
 
   if (node->base()) {
     node->base()->accept(this, lvl);
-  } else {
-    // TODO
-    // if (_function) {
-    //   _pf.LOCV(-_function->type()->size());
-    // } else {
-    //   std::cerr << "FATAL: " << node->lineno() << ": trying to use return value outside function" << std::endl;
-    // }
   }
+
   node->index()->accept(this, lvl);
   _pf.B2I();
 
   _pf.INT(node->type()->size());
   _pf.MUL();
-
 
   _pf.ADD(); // add pointer and index
 
@@ -849,10 +842,10 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
         _pf.SP();
         _pf.STFVAL32I(); // takum3 return pointer logic
         
-      } else if (rtype->name() == cdk::TYPE_STRING || rtype->name() == cdk::TYPE_POINTER) {
+      } else if (rtype->name() == cdk::TYPE_STRING 
+                || rtype->name() == cdk::TYPE_POINTER 
+                || rtype->name() == cdk::TYPE_FUNCTIONAL) {
         _pf.STFVAL32I();
-      } else if (rtype->name() == cdk::TYPE_FUNCTIONAL) {
-        // TODO
       }
     }
   } else {
@@ -861,10 +854,10 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
     if (node->argument()) {
       node->argument()->accept(this, lvl + 2);
       if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) _pf.B2I();
-      _pf.STFVAL32I();
+      
+      _pf.STFVAL32I(); // if its main body return values can only be 0, 1, 2 and values superior to 128
     }
   }
-
   _pf.JMP(_retLabel);
 }
 

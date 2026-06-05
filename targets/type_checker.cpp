@@ -81,7 +81,7 @@ bool compatible_pointers(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk
 
   auto lref = lp->referenced();
   auto rref = rp->referenced();
-  
+
   // recursive compatibility
   if (lref->name() != rref->name())
     return false;
@@ -773,7 +773,9 @@ void p6::type_checker::do_return_node(p6::return_node * const node, int lvl) {
         throw std::string("wrong type for initializer (string expected).");
       }
     } else if (rtype->name() == cdk::TYPE_POINTER) {
-      // TODO
+      if (!compatible_types(rtype, node->argument()->type())) {
+        throw std::string("wrong type for return expression (compatible pointer expected).");
+      }
     } else {
       throw std::string("unknown type for initializer.");
     }
