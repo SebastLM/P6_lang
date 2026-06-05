@@ -9,10 +9,19 @@
 // HELPER
 
 bool is_int(std::shared_ptr<cdk::basic_type> type) {
+  if (type->name() == cdk::TYPE_FUNCTIONAL) {
+    auto ftype = cdk::functional_type::cast(type);
+    return ftype->output(0)->name() == cdk::TYPE_BALANCED3;
+  }
+
   return type->name() == cdk::TYPE_BALANCED3;
 }
 
 bool is_real(std::shared_ptr<cdk::basic_type> type) {
+  if (type->name() == cdk::TYPE_FUNCTIONAL) {
+    auto ftype = cdk::functional_type::cast(type);
+    return ftype->output(0)->name() == cdk::TYPE_TAKUM3;
+  }
   return type->name() == cdk::TYPE_TAKUM3;
 }
 
@@ -21,6 +30,10 @@ bool is_numeric(std::shared_ptr<cdk::basic_type> type) {
 }
 
 bool is_pointer(std::shared_ptr<cdk::basic_type> type) {
+  if (type->name() == cdk::TYPE_FUNCTIONAL) {
+    auto ftype = cdk::functional_type::cast(type);
+    return ftype->output(0)->name() == cdk::TYPE_POINTER;
+  }
   return type && type->name() == cdk::TYPE_POINTER;
 }
 
@@ -175,12 +188,14 @@ void p6::type_checker::processBinaryExpression(cdk::binary_operation_node *const
 
   if (!(node->left()->is_typed(cdk::TYPE_BALANCED3))
       && !(node->left()->is_typed(cdk::TYPE_TAKUM3))
-      && !(node->left()->is_typed(cdk::TYPE_POINTER)))  {
+      && !(node->left()->is_typed(cdk::TYPE_POINTER))
+      && !(node->left()->is_typed(cdk::TYPE_FUNCTIONAL)))  {
         throw std::string("wrong type in left argument of binary expression");
   }
   if (!(node->right()->is_typed(cdk::TYPE_BALANCED3))
       && !(node->right()->is_typed(cdk::TYPE_TAKUM3))
-      && !node->right()->is_typed(cdk::TYPE_POINTER))  {
+      && !node->right()->is_typed(cdk::TYPE_POINTER)
+      && !(node->right()->is_typed(cdk::TYPE_FUNCTIONAL)))  {
         throw std::string("wrong type in right argument of binary expression");
   }
 }
