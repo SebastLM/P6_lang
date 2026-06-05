@@ -612,6 +612,8 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
       }
     }
     // else Local non-initialized
+  } else if (_inFunctionArgs) {
+
   } else { // GLOBAL
     auto id = node->name();
     if (node->value() == nullptr) {
