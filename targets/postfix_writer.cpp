@@ -464,6 +464,7 @@ void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * cons
   }
   ASSERT_SAFE_EXPRESSIONS;
   
+  auto old_function = _function;
   _function =  new_symbol();
   
   _retLabel = mklbl(++_lbl);
@@ -483,18 +484,16 @@ void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * cons
     _inFunctionArgs = false;
   }
 
-
   _pf.TEXT();
   _pf.ALIGN();
   if (node->is_public()) _pf.GLOBAL(_function->name(), _pf.FUNC());
   _pf.LABEL(_function->name());
-
+  
   frame_size_calculator lsc(_compiler, _symtab, _function);
   node->accept(&lsc, lvl);
   _pf.ENTER(lsc.localsize());
+  _offset = 0;
 
-
-  
   bool was_in_function = _inFunctionBody; 
   _inFunctionBody = true;
   node->block()->accept(this, lvl + 4); 
@@ -505,7 +504,8 @@ void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * cons
   _pf.RET();
 
   _symtab.pop();
-
+  
+  _function = old_function; // previous function
 }
 
 void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int lvl) {
@@ -540,6 +540,20 @@ void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int 
 
   _pf.CALL(node->id());
   if (argsSize != 0) _pf.TRASH(argsSize);
+  
+  auto ftype = cdk::functional_type::cast(symbol->type());
+  auto rtype = ftype->output(0);
+
+  if(rtype->name() == cdk::TYPE_BALANCED3) {
+    _pf.LDFVAL64I();
+  } else if (rtype->name() == cdk::TYPE_TAKUM3) {
+    _pf.LDFVAL32I();
+    _pf.LDTAKUM3();
+  } else if (rtype->name() == cdk::TYPE_VOID) {
+    // no return val
+  } else {
+    _pf.LDFVAL32I();
+  }
 }
 
 
@@ -796,34 +810,37 @@ void p6::postfix_writer::do_if_else_node(p6::if_else_node * const node, int lvl)
 
 
 void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
-  if (node->argument() != nullptr) {
-    node->argument()->accept(this, lvl + 2);
-    if (_function != nullptr) {
-      auto ftype = cdk::functional_type::cast(_function->type());
+  
+  if (_function != nullptr) {
+    auto ftype = cdk::functional_type::cast(_function->type());
+    auto rtype = ftype->output(0);
 
-
-
-      std::cout << "             aaaaaaaaaaaa        " << ftype->to_string() <<  "         aaaaaaaaa " << std::endl;
-
-      if (ftype->output(0)->name() == cdk::TYPE_BALANCED3) {
-        std::cout << "             bbbbb " << std::endl;
-
-        _pf.B2I();
+    if (rtype->name() != cdk::TYPE_VOID) {
+      node->argument()->accept(this, lvl + 2);
+      
+      if (rtype->name() == cdk::TYPE_BALANCED3) {
+        _pf.STFVAL64I();
+        
+      } else if (rtype->name() == cdk::TYPE_TAKUM3) {
+        if (node->argument()->type()->name() == cdk::TYPE_BALANCED3) _pf.B2T();
+        _pf.SP();
+        _pf.STFVAL32I(); // takum3 return pointer logic
+        
+      } else if (rtype->name() == cdk::TYPE_STRING || rtype->name() == cdk::TYPE_POINTER) {
         _pf.STFVAL32I();
-    
-      } else if (ftype->output(0)->name() == cdk::TYPE_TAKUM3) {
-        _pf.T2D();
-        _pf.STFVAL64F();
-      } else if (ftype->output(0)->name() == cdk::TYPE_STRING || ftype->output(0)->name() == cdk::TYPE_POINTER) {
-        _pf.B2I();
-        _pf.STFVAL32I();
+      } else if (rtype->name() == cdk::TYPE_FUNCTIONAL) {
+        // TODO
       }
-    } else {
-      _pf.B2I();
-      _pf.STFVAL32I();
-      //return;
+    }
+  } else {
+    // _function is null -> main body (begin-end)
+    if (node->argument()) {
+      node->argument()->accept(this, lvl + 2);
+      if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) _pf.B2I();
+      _pf.STFVAL64I();
     }
   }
+
   _pf.JMP(_retLabel);
 }
 

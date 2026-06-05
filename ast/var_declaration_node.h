@@ -20,6 +20,7 @@ namespace p6 {
                          std::string *name, cdk::expression_node* value) :
         cdk::typed_node(lineno), _qualifier(qualifier), _is_auto(is_auto), _type(type), 
         _name(*name), _value(value) {
+      cdk::typed_node::type(type);
     }
 
   public:
@@ -29,8 +30,10 @@ namespace p6 {
 
     std::shared_ptr<cdk::basic_type> type() { return _type; }
 
-    void type(std::shared_ptr <cdk::basic_type> type) noexcept { _type = type; }
-
+    void type(std::shared_ptr<cdk::basic_type> t) noexcept {
+      _type = t;
+      cdk::typed_node::type(t);
+    }
     std::string name() { return _name; }
 
     cdk::expression_node* value() { return _value; }

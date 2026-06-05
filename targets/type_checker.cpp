@@ -445,9 +445,7 @@ void p6::type_checker::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
 void p6::type_checker::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
   // TODO
   std::string name = node->name();
-
   int is_public = node->is_public() ? 1 : 0;
-
 
   std::vector<std::shared_ptr<cdk::basic_type>> input_types;
   std::vector<std::shared_ptr<cdk::basic_type>> output_type;
@@ -461,7 +459,13 @@ void p6::type_checker::do_func_definition_node(p6::func_definition_node * const 
 
   auto function = p6::make_symbol(is_public, func_type, name, false, true);
 
+  auto old_function = _function; // for chained functions
+  _function = function;
+
+  _symtab.push();
   node->params()->accept(this, lvl + 2);
+  node->block()->accept(this, lvl + 2);
+  _symtab.pop();
 
   // build vector that will be stored in the function symbol
   std::vector<std::shared_ptr<cdk::basic_type>> arg_types;
@@ -485,7 +489,7 @@ void p6::type_checker::do_func_definition_node(p6::func_definition_node * const 
     _symtab.insert(function->name(), function);
     _parent->set_new_symbol(function);
   }
-
+  _function = old_function;
 }
 
 
@@ -494,7 +498,7 @@ void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lv
 
   const std::string id = node->id();
   auto symbol = _symtab.find(id);
-  if (symbol == nullptr) throw std::string("symbol '" + id + "' is undeclared");
+  if (symbol == nullptr) throw std::string("symbol '" + id + "' he");
   if (!symbol->isFunction()) throw std::string("symbol '" + id + "' is not a function");
 
   node->type(symbol->type());
@@ -523,10 +527,8 @@ void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lv
 }
 
 void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
-
-
   // infer auto type
-
+  
   if(node->is_auto()){
     if(node->value()) {
       node->value()->accept(this, lvl + 2);
@@ -723,6 +725,38 @@ void p6::type_checker::do_stop_node(p6::stop_node * const node, int lvl) {
 }
 
 void p6::type_checker::do_return_node(p6::return_node * const node, int lvl) {
+  if (node->argument()) {
+    std::shared_ptr<cdk::basic_type> rtype = cdk::balanced3_type::create();
+
+    if (_function) {
+      auto ftype = cdk::functional_type::cast(_function->type());
+      rtype = ftype->output(0);
+    }
+
+    node->argument()->accept(this, lvl + 2);
+
+    if (rtype->name() == cdk::TYPE_VOID) {
+      throw std::string("initializer specified for void function");
+    }
+
+    node->argument()->accept(this, lvl + 2);
+
+    if (rtype->name() == cdk::TYPE_BALANCED3) {
+      if (!node->argument()->is_typed(cdk::TYPE_BALANCED3)) throw std::string("wrong type for initializer (integer expected).");
+    } else if (rtype->name() == cdk::TYPE_TAKUM3) {
+      if (!node->argument()->is_typed(cdk::TYPE_BALANCED3) && !node->argument()->is_typed(cdk::TYPE_TAKUM3)) {
+        throw std::string("wrong type for initializer for double return value (integer or double expected).");
+      }
+    } else if (rtype->name() == cdk::TYPE_STRING) {
+      if (!node->argument()->is_typed(cdk::TYPE_STRING)) {
+        throw std::string("wrong type for initializer (string expected).");
+      }
+    } else if (rtype->name() == cdk::TYPE_POINTER) {
+      // TODO
+    } else {
+      throw std::string("unknown type for initializer.");
+    }
+  }
 }
 
 

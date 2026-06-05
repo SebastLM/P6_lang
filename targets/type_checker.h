@@ -9,12 +9,12 @@ namespace p6 {
    */
   class type_checker: public basic_ast_visitor {
     cdk::symbol_table<p6::symbol> &_symtab;
-
+    std::shared_ptr<p6::symbol> _function;
     basic_ast_visitor *_parent;
 
   public:
     type_checker(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<p6::symbol> &symtab, basic_ast_visitor *parent) :
-        basic_ast_visitor(compiler), _symtab(symtab), _parent(parent) {
+        basic_ast_visitor(compiler), _symtab(symtab), _function(nullptr), _parent(parent) {
     }
 
   public:
