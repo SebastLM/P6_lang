@@ -9,19 +9,10 @@
 // HELPER
 
 bool is_int(std::shared_ptr<cdk::basic_type> type) {
-  if (type->name() == cdk::TYPE_FUNCTIONAL) {
-    auto ftype = cdk::functional_type::cast(type);
-    return ftype->output(0)->name() == cdk::TYPE_BALANCED3;
-  }
-
   return type->name() == cdk::TYPE_BALANCED3;
 }
 
 bool is_real(std::shared_ptr<cdk::basic_type> type) {
-  if (type->name() == cdk::TYPE_FUNCTIONAL) {
-    auto ftype = cdk::functional_type::cast(type);
-    return ftype->output(0)->name() == cdk::TYPE_TAKUM3;
-  }
   return type->name() == cdk::TYPE_TAKUM3;
 }
 
@@ -30,10 +21,6 @@ bool is_numeric(std::shared_ptr<cdk::basic_type> type) {
 }
 
 bool is_pointer(std::shared_ptr<cdk::basic_type> type) {
-  if (type->name() == cdk::TYPE_FUNCTIONAL) {
-    auto ftype = cdk::functional_type::cast(type);
-    return ftype->output(0)->name() == cdk::TYPE_POINTER;
-  }
   return type && type->name() == cdk::TYPE_POINTER;
 }
 
@@ -516,7 +503,9 @@ void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lv
   if (symbol == nullptr) throw std::string("symbol '" + id + "' he");
   if (!symbol->isFunction()) throw std::string("symbol '" + id + "' is not a function");
 
-  node->type(symbol->type());
+  auto ftype = cdk::functional_type::cast(symbol->type());
+
+  node->type(ftype->output(0));
 
   // verificar que o numero de args e igual,
   if (node->args()->size() == symbol->n_of_args()) {

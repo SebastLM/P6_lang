@@ -23,7 +23,7 @@ namespace p6 {
 
     std::shared_ptr<p6::symbol> _function;
     std::string _retLabel;
-    bool _inFunctionBody, _inFunctionArgs;
+    bool _inFunctionBody, _inFunctionArgs, _mainReturned;
     
     std::stack<int> _forEnd, _forBeg;
 
@@ -32,7 +32,7 @@ namespace p6 {
     postfix_writer(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<p6::symbol> &symtab,
                    cdk::basic_postfix_emitter &pf) :
         basic_ast_visitor(compiler), _symtab(symtab), _pf(pf), _lbl(0), _offset(0), _function(nullptr), _retLabel(""), 
-        _inFunctionBody(false), _inFunctionArgs(false) {
+        _inFunctionBody(false), _inFunctionArgs(false), _mainReturned(false) {
     }
 
   public:

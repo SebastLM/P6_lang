@@ -328,8 +328,10 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   _inFunctionBody = false;
   // end the main function
   _pf.LABEL(_retLabel);
-  _pf.INT(0);
-  _pf.STFVAL32I();
+  if(!_mainReturned) {
+    _pf.INT(0);
+    _pf.STFVAL32I();
+  }
   _pf.LEAVE();
   _pf.RET();
 
@@ -376,6 +378,7 @@ void p6::postfix_writer::do_sequence_node(cdk::sequence_node * const node, int l
 void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->argument()->accept(this, lvl); // determine the value
+
   if (node->argument()->is_typed(cdk::TYPE_INT)) {
     _pf.TRASH(4); // delete the evaluated value
   } else if (node->argument()->is_typed(cdk::TYPE_POINTER)) {
@@ -387,6 +390,8 @@ void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, in
   } else if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
     _pf.TRASH(8);
   } else if (node->argument()->is_typed(cdk::TYPE_FUNCTIONAL)) {
+
+  } else if (node->argument()->is_typed(cdk::TYPE_VOID)) {
 
   } else {
     std::cerr << "ERROR: CANNOT HAPPEN! (evaluation)" << std::endl;
@@ -482,8 +487,6 @@ void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * cons
       if (arg == nullptr) break; // this means an empty sequence of arguments
       arg->accept(this, 0); // the function symbol is at the top of the stack
     }
-
-
     _inFunctionArgs = false;
   }
 
@@ -814,7 +817,6 @@ void p6::postfix_writer::do_if_else_node(p6::if_else_node * const node, int lvl)
 
 
 void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
-  
   if (_function != nullptr) {
     auto ftype = cdk::functional_type::cast(_function->type());
     auto rtype = ftype->output(0);
@@ -837,6 +839,7 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
       }
     }
   } else {
+    _mainReturned = true;
     // _function is null -> main body (begin-end)
     if (node->argument()) {
       node->argument()->accept(this, lvl + 2);
