@@ -351,6 +351,8 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   _pf.EXTERN("takum3_print");
   _pf.EXTERN("prints");
   _pf.EXTERN("println");
+  for (std::string s : _functions_to_declare)
+      _pf.EXTERN(s);
 }
 
 void p6::postfix_writer::do_block_node(p6::block_node * const node, int lvl) {
@@ -466,6 +468,7 @@ void p6::postfix_writer::do_func_definition_node(p6::func_definition_node * cons
   
   auto old_function = _function;
   _function =  new_symbol();
+  _functions_to_declare.erase(_function->name());
   
   _retLabel = mklbl(++_lbl);
   
@@ -563,10 +566,6 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
     _pf.EXTERN(node->name());
     return;
   }
-  if (node->qualifier() == 2) {   // forward
-    _pf.EXTERN(node->name());
-    return;
-  }
 
   int offset = 0, sizeOf_type = node->type()->size();
   if (_inFunctionBody) {
@@ -584,6 +583,11 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
   if (symbol) {
     symbol->setOffset(offset);
     reset_new_symbol();
+  }
+
+  if (node->qualifier() == 2) {   // forward
+    _functions_to_declare.insert(symbol->name());
+    return;
   }
   
   if (_inFunctionBody) {

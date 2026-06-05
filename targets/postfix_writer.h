@@ -2,6 +2,7 @@
 
 #include "targets/basic_ast_visitor.h"
 
+#include <set>
 #include <stack>
 #include <sstream>
 #include <cdk/emitters/basic_postfix_emitter.h>
@@ -13,6 +14,9 @@ namespace p6 {
   //!
   class postfix_writer: public basic_ast_visitor {
     cdk::symbol_table<p6::symbol> &_symtab;
+
+    std::set<std::string> _functions_to_declare;
+
     cdk::basic_postfix_emitter &_pf;
     int _lbl;
     int _offset;
@@ -22,6 +26,7 @@ namespace p6 {
     bool _inFunctionBody, _inFunctionArgs;
     
     std::stack<int> _forEnd, _forBeg;
+
 
   public:
     postfix_writer(std::shared_ptr<cdk::compiler> compiler, cdk::symbol_table<p6::symbol> &symtab,
