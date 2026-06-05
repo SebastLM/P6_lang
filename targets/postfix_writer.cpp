@@ -195,9 +195,11 @@ void p6::postfix_writer::do_lt_node(cdk::lt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   if (checkOp(node, lvl)) { 
     _pf.CALL("balanced3_lt");
+    _functions_to_declare.insert("balanced3_lt");
     _pf.TRASH(16);
   } else {
     _pf.CALL("takum3_lt");
+    _functions_to_declare.insert("takum3_lt");
     _pf.TRASH(32);
   }
   _pf.LDFVAL64I();
@@ -207,9 +209,11 @@ void p6::postfix_writer::do_le_node(cdk::le_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   if (checkOp(node, lvl)) {
     _pf.CALL("balanced3_le");
+    _functions_to_declare.insert("balanced3_le");
     _pf.TRASH(16);
   } else {
     _pf.CALL("takum3_le");
+    _functions_to_declare.insert("takum3_le");
     _pf.TRASH(32);
   }
   _pf.LDFVAL64I();
@@ -219,9 +223,11 @@ void p6::postfix_writer::do_ge_node(cdk::ge_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   if (checkOp(node, lvl)) {
     _pf.CALL("balanced3_ge");
+    _functions_to_declare.insert("balanced3_ge");
     _pf.TRASH(16);    
   } else {
     _pf.CALL("takum3_ge");
+    _functions_to_declare.insert("takum3_ge");
     _pf.TRASH(32);
   }
   _pf.LDFVAL64I();
@@ -231,9 +237,11 @@ void p6::postfix_writer::do_gt_node(cdk::gt_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   if (checkOp(node, lvl)) {
     _pf.CALL("balanced3_gt");
+    _functions_to_declare.insert("balanced3_gt");
     _pf.TRASH(16);
   } else {
     _pf.CALL("takum3_gt");
+    _functions_to_declare.insert("takum3_gt");
     _pf.TRASH(32);
   }
   _pf.LDFVAL64I();
@@ -243,9 +251,11 @@ void p6::postfix_writer::do_ne_node(cdk::ne_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   if (checkOp(node, lvl)) {
     _pf.CALL("balanced3_ne");
+    _functions_to_declare.insert("balanced3_ne");
     _pf.TRASH(16);
   } else { 
     _pf.CALL("takum3_ne");
+    _functions_to_declare.insert("takum3_ne");
     _pf.TRASH(32);
   }
   _pf.LDFVAL64I();
@@ -255,9 +265,11 @@ void p6::postfix_writer::do_eq_node(cdk::eq_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   if (checkOp(node, lvl)) {
     _pf.CALL("balanced3_eq");
+    _functions_to_declare.insert("balanced3_eq");
     _pf.TRASH(16);
   } else {
     _pf.CALL("takum3_eq");
+    _functions_to_declare.insert("takum3_eq");
     _pf.TRASH(32);
   }
   _pf.LDFVAL64I();
@@ -334,24 +346,6 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
 
   // these are just a few library function imports
   _pf.EXTERN("readi");
-  _pf.EXTERN("balanced3_read");
-  _pf.EXTERN("takum3_read");
-  _pf.EXTERN("balanced3_lt");
-  _pf.EXTERN("balanced3_le");
-  _pf.EXTERN("balanced3_ge");
-  _pf.EXTERN("balanced3_gt");
-  _pf.EXTERN("balanced3_ne");
-  _pf.EXTERN("balanced3_eq");
-  _pf.EXTERN("balanced3_print");
-  _pf.EXTERN("takum3_lt");
-  _pf.EXTERN("takum3_le");
-  _pf.EXTERN("takum3_ge");
-  _pf.EXTERN("takum3_gt");
-  _pf.EXTERN("takum3_ne");
-  _pf.EXTERN("takum3_eq");
-  _pf.EXTERN("takum3_print");
-  _pf.EXTERN("prints");
-  _pf.EXTERN("println");
   for (std::string s : _functions_to_declare)
       _pf.EXTERN(s);
 }
@@ -731,12 +725,15 @@ void p6::postfix_writer::do_print_node(p6::print_node * const node, int lvl) {
 
     if (child->is_typed(cdk::TYPE_BALANCED3)) {
       _pf.CALL("balanced3_print");
+      _functions_to_declare.insert("balanced3_print");
       _pf.TRASH(8);
     } else if (child->is_typed(cdk::TYPE_STRING)) {
       _pf.CALL("prints");
+      _functions_to_declare.insert("prints");
       _pf.TRASH(4);
     } else if (child->is_typed(cdk::TYPE_TAKUM3)) {
       _pf.CALL("takum3_print");
+      _functions_to_declare.insert("takum3_print");
       _pf.TRASH(16);
     } else {
       std::cerr << "ERROR: CANNOT HAPPEN! (print)" << std::endl;
@@ -745,6 +742,7 @@ void p6::postfix_writer::do_print_node(p6::print_node * const node, int lvl) {
   }
   if (node->newline()) {
     _pf.CALL("println");
+    _functions_to_declare.insert("println");
   }
 }
 
@@ -752,13 +750,14 @@ void p6::postfix_writer::do_input_node(p6::input_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   if (node->is_typed(cdk::TYPE_BALANCED3)) {
     _pf.CALL("balanced3_read");
+    _functions_to_declare.insert("balanced3_read");
     _pf.LDFVAL64I();
   } else if (node->is_typed(cdk::TYPE_TAKUM3)) {
-    // _pf.SP();
-    // _pf.STFVAL32I();
-    // _pf.CALL("takum3_read");
-    // _pf.LDFVAL32I();
-    // _pf.LDTAKUM3();
+    _pf.SP();
+    _pf.CALL("takum3_read");
+    _functions_to_declare.insert("takum3_read");
+    _pf.LDFVAL32I();
+    _pf.LDTAKUM3();
   } else {
     std::cerr << "FATAL: " << node->lineno() << ": cannot read type" << std::endl;
     return;
