@@ -878,7 +878,6 @@ void p6::postfix_writer::do_balanced3_node(cdk::balanced3_node * const node, int
 
 void p6::postfix_writer::do_takum3_node(cdk::takum3_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  std::cout << "DEBUG: Double node value is " << node->value().to_string() << std::endl;
   if (_inFunctionBody) {
     _pf.TAKUM3(node->value());
   } else {
