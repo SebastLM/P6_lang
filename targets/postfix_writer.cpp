@@ -311,7 +311,7 @@ void p6::postfix_writer::do_or_node(cdk::or_node * const node, int lvl) {
 
 
 void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl) {
-
+  ASSERT_SAFE_EXPRESSIONS;
   // generate the main function (RTS mandates that its name be "_main")
   _pf.TEXT();
   _pf.ALIGN();
@@ -530,6 +530,7 @@ void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int 
         _pf.T2B();
       }
 
+      // If extern
       if(symbol->qualifier() == 3) {
         if(symbol->argument_type(argX)->name() == cdk::TYPE_BALANCED3) {
           argsSize += 4;
@@ -550,21 +551,37 @@ void p6::postfix_writer::do_func_call_node(p6::func_call_node * const node, int 
   auto ftype = cdk::functional_type::cast(symbol->type());
   auto rtype = ftype->output(0);
 
-  if(rtype->name() == cdk::TYPE_BALANCED3) {
-    _pf.LDFVAL64I();
-  } else if (rtype->name() == cdk::TYPE_TAKUM3) {
-    _pf.LDFVAL32I();
-    _pf.LDTAKUM3();
-  } else if (rtype->name() == cdk::TYPE_VOID) {
-    // no return val
+  if(symbol->qualifier() == 3) {
+    if (rtype->name() == cdk::TYPE_BALANCED3) {
+      _pf.LDFVAL32I();
+      _pf.I2B();
+    } else if (rtype->name() == cdk::TYPE_TAKUM3) {
+      _pf.LDFVAL64F();
+      _pf.D2T();
+    } else if (rtype->name() == cdk::TYPE_VOID) {
+      // no return val
+    } else {
+      _pf.LDFVAL32I();
+    }
   } else {
-    _pf.LDFVAL32I();
+    if(rtype->name() == cdk::TYPE_BALANCED3) {
+      _pf.LDFVAL64I();
+    } else if (rtype->name() == cdk::TYPE_TAKUM3) {
+      _pf.LDFVAL32I();
+      _pf.LDTAKUM3();
+    } else if (rtype->name() == cdk::TYPE_VOID) {
+      // no return val
+    } else {
+      _pf.LDFVAL32I();
+    }
   }
+
 }
 
 
 void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+
   if (node->qualifier() == 3) {   // extern
     _pf.EXTERN(node->name());
     return;

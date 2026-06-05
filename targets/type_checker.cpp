@@ -373,7 +373,9 @@ void p6::type_checker::do_or_node(cdk::or_node *const node, int lvl) {
 
 
 void p6::type_checker::do_program_node(p6::program_node *const node, int lvl) {
+  _symtab.push();
   node->statements()->accept(this, lvl);
+  _symtab.pop();
 }
 
 void p6::type_checker::do_block_node(p6::block_node * const node, int lvl) {
@@ -424,7 +426,6 @@ void p6::type_checker::do_index_node(p6::index_node * const node, int lvl) {
 }
 
 void p6::type_checker::do_alloc_node(p6::alloc_node * const node, int lvl) {
-  ASSERT_UNSPEC;
   node->argument()->accept(this, lvl + 2);
   if (!node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
     throw std::string("BALANCED3 expression expected in allocation expression");
@@ -496,7 +497,6 @@ void p6::type_checker::do_func_definition_node(p6::func_definition_node * const 
 
 
 void p6::type_checker::do_func_call_node(p6::func_call_node * const node, int lvl) {
-  ASSERT_UNSPEC;
 
   const std::string id = node->id();
   auto symbol = _symtab.find(id);
@@ -783,7 +783,6 @@ void p6::type_checker::do_string_node(cdk::string_node *const node, int lvl) {
 }
 
 void p6::type_checker::do_null_node(p6::null_node *const node, int lvl) {
-  ASSERT_UNSPEC;
   node->type(cdk::reference_type::create(4, nullptr));
 }
 
