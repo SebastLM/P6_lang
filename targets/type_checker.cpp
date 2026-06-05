@@ -540,11 +540,15 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
     } else {
       throw std::string("variable with auto type needs to be initialized");
     }
-  }
+  } else if (node->value()) {
 
   // initializer validation
-  if (node->value()) {
     node->value()->accept(this, lvl + 2);
+
+
+    if (node->value()->is_typed(cdk::TYPE_UNSPEC)) {
+      node->value()->type(node->type());
+    }
 
     if (!compatible_types(node->type(), node->value()->type())) {
 
@@ -615,6 +619,11 @@ void p6::type_checker::do_assignment_node(cdk::assignment_node *const node, int 
   node->lvalue()->accept(this, lvl);
   node->rvalue()->accept(this, lvl + 2);
 
+  if (node->rvalue()->is_typed(cdk::TYPE_UNSPEC)) {
+
+    node->rvalue()->type(node->lvalue()->type());
+  }
+
   if (!compatible_types(node->lvalue()->type(), node->rvalue()->type())) {
     throw std::string("Incompatible types in assignment expression");
   }
@@ -683,7 +692,8 @@ void p6::type_checker::do_print_node(p6::print_node *const node, int lvl) {
 }
 
 void p6::type_checker::do_input_node(p6::input_node *const node, int lvl) {
-  // TODO
+  ASSERT_UNSPEC;
+  node->type(cdk::primitive_type::create(0, cdk::TYPE_UNSPEC));
 }
 
 

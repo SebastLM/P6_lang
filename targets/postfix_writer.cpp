@@ -64,7 +64,6 @@ void p6::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
 
     node->right()->accept(this, lvl);
     if (!takum_right && takum_left) _pf.B2T();
-    // TODO: POINTER + balanced3
     if (takum_left || takum_right) _pf.TADD();
     else _pf.BADD();
   }
@@ -72,8 +71,6 @@ void p6::postfix_writer::do_add_node(cdk::add_node * const node, int lvl) {
 
 void p6::postfix_writer::do_sub_node(cdk::sub_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  // need to handle case for pointer subtraction here
-  // TODO
   std::shared_ptr < cdk::reference_type > type;
 
   bool takum_left  = node->left()->is_typed(cdk::TYPE_TAKUM3);
@@ -337,6 +334,8 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
 
   // these are just a few library function imports
   _pf.EXTERN("readi");
+  _pf.EXTERN("balanced3_read");
+  _pf.EXTERN("takum3_read");
   _pf.EXTERN("balanced3_lt");
   _pf.EXTERN("balanced3_le");
   _pf.EXTERN("balanced3_ge");
@@ -751,6 +750,19 @@ void p6::postfix_writer::do_print_node(p6::print_node * const node, int lvl) {
 
 void p6::postfix_writer::do_input_node(p6::input_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
+  if (node->is_typed(cdk::TYPE_BALANCED3)) {
+    _pf.CALL("balanced3_read");
+    _pf.LDFVAL64I();
+  } else if (node->is_typed(cdk::TYPE_TAKUM3)) {
+    // _pf.SP();
+    // _pf.STFVAL32I();
+    // _pf.CALL("takum3_read");
+    // _pf.LDFVAL32I();
+    // _pf.LDTAKUM3();
+  } else {
+    std::cerr << "FATAL: " << node->lineno() << ": cannot read type" << std::endl;
+    return;
+  }
 }
 
 
