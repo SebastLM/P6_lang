@@ -644,7 +644,6 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
       if (node->type()->name() == cdk::TYPE_BALANCED3 
         || node->type()->name() == cdk::TYPE_TAKUM3 
         || node->type()->name() == cdk::TYPE_POINTER) {
-          // -- TODO -- func_type ?
         _pf.DATA();
         _pf.ALIGN();
         if (node->qualifier() == 1) {// public
@@ -655,15 +654,8 @@ void p6::postfix_writer::do_var_declaration_node(p6::var_declaration_node * cons
           }
         }
         _pf.LABEL(id);
-        // NOTE: should be done in do_balanced3 node
-        if (node->type()->name() == cdk::TYPE_BALANCED3 || node->type()->name() == cdk::TYPE_TAKUM3) {
-          node->value()->accept(this, lvl);
-        } else if (node->type()->name() == cdk::TYPE_POINTER) {
-          _pf.SINT(0);   // null pointer
-          // ????????????????????????????????????????? initialized as null?
-        } else {
-          // TODO TYPE_FUNCTION 
-        }      
+        
+        node->value()->accept(this, lvl);
 
       } else if (node->type()->name() == cdk::TYPE_STRING) {
         int lbl;
