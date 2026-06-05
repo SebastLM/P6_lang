@@ -2,6 +2,7 @@
 #include "targets/type_checker.h"
 #include ".auto/all_nodes.h"  // automatically generated
 #include <cdk/types/primitive_type.h>
+#include <cdk/types/structured_type.h>
 #define ASSERT_UNSPEC { if (node->type() != nullptr && !node->is_typed(cdk::TYPE_UNSPEC)) return; }
 
 //---------------------------------------------------------------------------
@@ -446,7 +447,7 @@ void p6::type_checker::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
 
 
 void p6::type_checker::do_func_definition_node(p6::func_definition_node * const node, int lvl) {
-  // TODO
+  
   std::string name = node->name();
   int is_public = node->is_public() ? 1 : 0;
 
@@ -575,18 +576,14 @@ void p6::type_checker::do_var_declaration_node(p6::var_declaration_node * const 
   std::shared_ptr<p6::symbol> symbol;
   if (node->type()->name() == cdk::TYPE_FUNCTIONAL) { // if its a function declaration 
     symbol = p6::make_symbol(node->qualifier(), node->type(), id, (bool)node->value(), true);
-    // TODO: messy, change
-    auto func_types = cdk::functional_type::cast(node->type());
-    auto input_struct = func_types->input();
+  
+    auto func_types = cdk::functional_type::cast(node->type()); // converting to functionaly type
+    std::shared_ptr<cdk::structured_type> input_struct = func_types->input(); // obtaining function input
     
-    // build vector that will be stored in the function symbol
-    std::vector<std::shared_ptr<cdk::basic_type>> arg_types;
+    // vector that will store function expected input types
     if (input_struct) {
-      for (size_t i = 0; i < input_struct->length(); ++i) {
-        arg_types.push_back(input_struct->component(i));
-      }
+      symbol->set_argument_types(input_struct->components());
     }
-    symbol->set_argument_types(arg_types); // vector with expected function arg types
 
   } else {
     // var declaration
@@ -812,10 +809,10 @@ void p6::type_checker::do_integer_node(cdk::integer_node *const node, int lvl) {
 //---------------------------------------------------------------------------
 
 void p6::type_checker::do_nil_node(cdk::nil_node *const node, int lvl) {
-  // TODO
+  // empty
 }
 void p6::type_checker::do_data_node(cdk::data_node *const node, int lvl) {
-  // TODO
+  // empty 
 }
 
 //---------------------------------------------------------------------------
