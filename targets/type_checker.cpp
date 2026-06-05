@@ -668,6 +668,11 @@ void p6::type_checker::do_print_node(p6::print_node *const node, int lvl) {
   for (size_t i = 0; i < node->arguments()->size(); ++i) {
     auto arg = dynamic_cast<cdk::expression_node*>(node->arguments()->node(i));
     arg->accept(this, lvl);
+
+    if (arg->is_typed(cdk::TYPE_FUNCTIONAL)) {
+      auto ftype = cdk::functional_type::cast(arg->type());
+      arg->type(ftype->output(0));
+    }
   }
 }
 

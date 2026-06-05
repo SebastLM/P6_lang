@@ -442,7 +442,12 @@ void p6::postfix_writer::do_alloc_node(p6::alloc_node * const node, int lvl) {
 
 void p6::postfix_writer::do_sizeof_node(p6::sizeof_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
-  _pf.INT(node->argument()->type()->size());
+  if(node->argument()->is_typed(cdk::TYPE_FUNCTIONAL)){
+    auto ftype = cdk::functional_type::cast(node->argument()->type());
+    _pf.INT(ftype->output(0)->size());
+  } else {
+    _pf.INT(node->argument()->type()->size());
+  }
   _pf.I2B();
 }
 
@@ -794,15 +799,22 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
   if (node->argument() != nullptr) {
     node->argument()->accept(this, lvl + 2);
     if (_function != nullptr) {
-      auto type = _function->type();
-      if (type->name() == cdk::TYPE_BALANCED3) {
+      auto ftype = cdk::functional_type::cast(_function->type());
+
+
+
+      std::cout << "             aaaaaaaaaaaa        " << ftype->to_string() <<  "         aaaaaaaaa " << std::endl;
+
+      if (ftype->output(0)->name() == cdk::TYPE_BALANCED3) {
+        std::cout << "             bbbbb " << std::endl;
+
         _pf.B2I();
         _pf.STFVAL32I();
     
-      } else if (type->name() == cdk::TYPE_TAKUM3) {
+      } else if (ftype->output(0)->name() == cdk::TYPE_TAKUM3) {
         _pf.T2D();
         _pf.STFVAL64F();
-      } else if (type->name() == cdk::TYPE_STRING || type->name() == cdk::TYPE_POINTER) {
+      } else if (ftype->output(0)->name() == cdk::TYPE_STRING || ftype->output(0)->name() == cdk::TYPE_POINTER) {
         _pf.B2I();
         _pf.STFVAL32I();
       }

@@ -230,7 +230,7 @@ integer : tINTEGER     { $$ = new cdk::balanced3_node(LINE, cdk::balanced3_type:
 
 real    : tREAL        { $$ = new cdk::takum3_node(LINE, cdk::takum3_type::value_type($1->c_str())); delete $1; }
 
-type_void : tTYPEVOID  { $$ = cdk::primitive_type::create(0, cdk::TYPE_VOID); }
+type_void : tTYPEVOID  { $$ = cdk::primitive_type::create(4, cdk::TYPE_VOID); }
 
 string : tSTRING                       { $$ = $1; }
        | string tSTRING                { $$ = $1; $$->append(*$2); delete $2; }
