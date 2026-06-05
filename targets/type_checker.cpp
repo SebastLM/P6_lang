@@ -57,7 +57,21 @@ bool pointer_op(cdk::binary_operation_node *const node) {
   return ((l_type_int && r_type_pointer) || (l_type_pointer && r_type_int));
 }
 
+bool is_void_pointer(std::shared_ptr<cdk::basic_type> type) {
+  if (!type || type->name() != cdk::TYPE_POINTER)
+    return false;
+    
+  auto ref = cdk::reference_type::cast(type)->referenced();
+  if (ref == nullptr || ref->name() == cdk::TYPE_VOID)
+    return true;
+    
+  return is_void_pointer(ref);
+}
+
 bool compatible_pointers(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk::basic_type> r) {
+
+  if (is_void_pointer(l) || is_void_pointer(r))
+    return true;
 
   auto lp = cdk::reference_type::cast(l);
   auto rp = cdk::reference_type::cast(r);
@@ -67,11 +81,7 @@ bool compatible_pointers(std::shared_ptr<cdk::basic_type> l, std::shared_ptr<cdk
 
   auto lref = lp->referenced();
   auto rref = rp->referenced();
-
-  // void* compatibility
-  if (rref == nullptr)
-    return true;
-
+  
   // recursive compatibility
   if (lref->name() != rref->name())
     return false;

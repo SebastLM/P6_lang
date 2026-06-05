@@ -371,21 +371,15 @@ void p6::postfix_writer::do_sequence_node(cdk::sequence_node * const node, int l
 void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, int lvl) {
   ASSERT_SAFE_EXPRESSIONS;
   node->argument()->accept(this, lvl); // determine the value
-
-  if (node->argument()->is_typed(cdk::TYPE_INT)) {
-    _pf.TRASH(4); // delete the evaluated value
-  } else if (node->argument()->is_typed(cdk::TYPE_POINTER)) {
-    _pf.TRASH(4); // delete the evaluated value
-  } else if (node->argument()->is_typed(cdk::TYPE_STRING)) {
-    _pf.TRASH(4); // delete the evaluated value's address
+  // delete the evaluated value's address
+  if (node->argument()->is_typed(cdk::TYPE_INT) || node->argument()->is_typed(cdk::TYPE_POINTER) || node->argument()->is_typed(cdk::TYPE_STRING)) {
+    _pf.TRASH(4); // delete the evaluated value (address for the string case);
   } else if (node->argument()->is_typed(cdk::TYPE_TAKUM3)) {
     _pf.TRASH(16);
   } else if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) {
     _pf.TRASH(8);
   } else if (node->argument()->is_typed(cdk::TYPE_FUNCTIONAL)) {
-
   } else if (node->argument()->is_typed(cdk::TYPE_VOID)) {
-
   } else {
     std::cerr << "ERROR: CANNOT HAPPEN! (evaluation)" << std::endl;
     exit(1);
@@ -397,6 +391,7 @@ void p6::postfix_writer::do_evaluation_node(p6::evaluation_node * const node, in
 
 
 void p6::postfix_writer::do_addressOf_node(p6::addressOf_node * const node, int lvl) {
+  ASSERT_SAFE_EXPRESSIONS;
   node->lvalue()->accept(this, lvl + 2);
 }
 
@@ -866,7 +861,7 @@ void p6::postfix_writer::do_return_node(p6::return_node * const node, int lvl) {
     if (node->argument()) {
       node->argument()->accept(this, lvl + 2);
       if (node->argument()->is_typed(cdk::TYPE_BALANCED3)) _pf.B2I();
-      _pf.STFVAL64I();
+      _pf.STFVAL32I();
     }
   }
 
@@ -936,11 +931,11 @@ void p6::postfix_writer::do_integer_node(cdk::integer_node * const node, int lvl
 //---------------------------------------------------------------------------
 
 void p6::postfix_writer::do_nil_node(cdk::nil_node * const node, int lvl) {
-  // TODO
+  // empty
 }
 
 void p6::postfix_writer::do_data_node(cdk::data_node * const node, int lvl) {
-  // TODO
+  // empty
 }
 
 //---------------------------------------------------------------------------
