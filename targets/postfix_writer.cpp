@@ -344,10 +344,6 @@ void p6::postfix_writer::do_program_node(p6::program_node * const node, int lvl)
   _pf.LEAVE();
   _pf.RET();
 
-  // these are just a few library function imports
-  _pf.EXTERN("readi");
-  for (std::string s : _functions_to_declare)
-      _pf.EXTERN(s);
 }
 
 void p6::postfix_writer::do_block_node(p6::block_node * const node, int lvl) {
@@ -365,6 +361,11 @@ void p6::postfix_writer::do_block_node(p6::block_node * const node, int lvl) {
 void p6::postfix_writer::do_sequence_node(cdk::sequence_node * const node, int lvl) {
   for (size_t i = 0; i < node->size(); i++) {
     node->node(i)->accept(this, lvl);
+  }
+
+  if (lvl == 0) {
+    for (const auto &s : _functions_to_declare)
+      _pf.EXTERN(s);
   }
 }
 
